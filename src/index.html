@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>St. Joan of Arc — AgentBox</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div id="app">
+    <header>
+      <div class="logo" aria-hidden="true">⚔️</div>
+      <h1>St. Joan of Arc</h1>
+      <p class="subtitle">AgentBox — IA local para todos</p>
+      <div class="lang-switcher">
+        <button id="btn-lang-en" class="lang-btn lang-active" data-lang="en" aria-pressed="true">EN</button>
+        <button id="btn-lang-es" class="lang-btn" data-lang="es" aria-pressed="false">ES</button>
+      </div>
+    </header>
+
+    <main>
+      <!-- Step 1: Welcome / Scan -->
+      <section id="step-welcome" class="step visible"
+               data-i18n-section="welcome" aria-label="Welcome">
+        <h2 data-i18n="welcome_title">Your Local AI, One Click Away</h2>
+        <p data-i18n="welcome_desc">We analyze your hardware, recommend the best model, and install it for you. All local, all private.</p>
+        <div class="privacy-badge" data-i18n="welcome_privacy">🔒 100% local — nothing leaves your computer</div>
+        <button id="btn-scan" class="primary btn-lg" data-i18n="welcome_btn">Start Analysis →</button>
+      </section>
+
+      <!-- Step 2: Scanning / Progress -->
+      <section id="step-scanning" class="step hidden"
+               data-i18n-section="scanning" aria-label="Analyzing equipment" aria-live="polite">
+        <h2 data-i18n="scanning_title">Analyzing your system...</h2>
+        <div class="progress-steps" role="list">
+          <div class="progress-item" id="progress-cpu" role="listitem"
+               aria-label="Pending: Detecting CPU">
+            <span class="status" aria-hidden="true">⬜</span>
+            <span class="step-label" data-i18n="scan_cpu">Detecting CPU</span>
+          </div>
+          <div class="progress-item" id="progress-ram" role="listitem"
+               aria-label="Pending: Detecting RAM">
+            <span class="status" aria-hidden="true">⬜</span>
+            <span class="step-label" data-i18n="scan_ram">Detecting RAM</span>
+          </div>
+          <div class="progress-item" id="progress-gpu" role="listitem"
+               aria-label="Pending: Detecting GPU">
+            <span class="status" aria-hidden="true">⬜</span>
+            <span class="step-label" data-i18n="scan_gpu">Detecting GPU</span>
+          </div>
+          <div class="progress-item" id="progress-browser" role="listitem"
+               aria-label="Pending: Detecting browser">
+            <span class="status" aria-hidden="true">⬜</span>
+            <span class="step-label" data-i18n="scan_browser">Detecting browser</span>
+          </div>
+          <div class="progress-item" id="progress-models" role="listitem"
+               aria-label="Pending: Checking recommended models">
+            <span class="status" aria-hidden="true">⬜</span>
+            <span class="step-label" data-i18n="scan_models">Checking recommended models</span>
+          </div>
+        </div>
+        <p class="small error-text" id="scan-error-text" aria-live="polite"></p>
+        <button id="btn-retry-scan" class="secondary hidden" data-i18n="scan_retry">Retry Analysis</button>
+        <hr class="manual-divider" />
+        <button id="btn-skip-scan" class="secondary-outline" data-i18n="scan_skip">Skip scan — Manual Setup</button>
+      </section>
+
+      <!-- Step 2.5: Manual Hardware Selection (fallback when scan fails or skipped) -->
+      <section id="step-manual-select" class="step hidden"
+               data-i18n-section="manual" aria-label="Select hardware profile">
+        <h2 data-i18n="manual_title">Select Your Hardware Profile</h2>
+        <p class="manual-intro" data-i18n="manual_intro">
+          We couldn&#39;t auto-detect your hardware — or you chose manual setup.
+          Pick the profile that best matches your computer.
+        </p>
+
+        <div class="profile-table-wrapper">
+          <table class="profile-table" id="profile-table">
+            <thead>
+              <tr>
+                <th></th>
+                <th class="profile-col low" data-i18n="manual_low">🐣 Low</th>
+                <th class="profile-col mid" data-i18n="manual_mid">⚡ Medium</th>
+                <th class="profile-col high" data-i18n="manual_high">🔥 High</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row" data-i18n="spec_cpu">CPU</th>
+                <td data-i18n="manual_cpu_low">4+ cores (Intel i5 / AMD Ryzen 3)</td>
+                <td data-i18n="manual_cpu_mid">6+ cores (Intel i7 / AMD Ryzen 5)</td>
+                <td data-i18n="manual_cpu_high">8+ cores (Intel i9 / AMD Ryzen 7)</td>
+              </tr>
+              <tr>
+                <th scope="row" data-i18n="spec_ram">RAM</th>
+                <td data-i18n="manual_ram_low">8 GB</td>
+                <td data-i18n="manual_ram_mid">16 GB</td>
+                <td data-i18n="manual_ram_high">32 GB</td>
+              </tr>
+              <tr>
+                <th scope="row" data-i18n="spec_vram">VRAM</th>
+                <td data-i18n="manual_vram_low">Integrated or &lt; 4 GB</td>
+                <td data-i18n="manual_vram_mid">Dedicated 4–8 GB</td>
+                <td data-i18n="manual_vram_high">Dedicated 8+ GB</td>
+              </tr>
+              <tr class="profile-model-row">
+                <th scope="row" data-i18n="manual_model">Model</th>
+                <td data-i18n="manual_model_low">Llama 3.2 3B / Qwen 2.5 4B</td>
+                <td data-i18n="manual_model_mid">Mistral Nemo 12B / Qwen 2.5 7B</td>
+                <td data-i18n="manual_model_high">Llama 3.1 8B / DeepSeek 14B</td>
+              </tr>
+              <tr class="profile-select-row">
+                <th scope="row"></th>
+                <td>
+                  <button class="profile-pick-btn low" data-profile="low"
+                          data-i18n="manual_pick_low">Select Low</button>
+                </td>
+                <td>
+                  <button class="profile-pick-btn mid" data-profile="mid"
+                          data-i18n="manual_pick_mid">Select Medium</button>
+                </td>
+                <td>
+                  <button class="profile-pick-btn high" data-profile="high"
+                          data-i18n="manual_pick_high">Select High</button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="manual-alt-row">
+          <hr class="manual-divider" />
+          <p class="small" data-i18n="manual_api_hint">¿Tu equipo no corre modelos locales?</p>
+          <button id="btn-manual-to-api" class="secondary-outline" data-i18n="manual_api_btn">☁️ Usar API externa</button>
+        </div>
+
+        <button id="btn-back-scan" class="secondary" data-i18n="manual_back">← Try auto-scan again</button>
+      </section>
+
+      <!-- Step 2.75: Mode Picker (after scan, choose local vs API) -->
+      <section id="step-mode-picker" class="step hidden"
+               data-i18n-section="mode-picker" aria-label="Choose connection mode">
+        <h2 data-i18n="mode_title">¿Cómo quieres usar la IA?</h2>
+        <p class="manual-intro" data-i18n="mode_intro">Tu equipo puede correr modelos locales o conectar a una API externa.</p>
+
+        <div class="mode-system-summary card subtle">
+          <h4 data-i18n="results_title">Your System</h4>
+          <table class="specs-table">
+            <tr>
+              <th scope="row" data-i18n="spec_cpu">CPU</th>
+              <td id="mode-summary-cpu">—</td>
+            </tr>
+            <tr>
+              <th scope="row" data-i18n="spec_ram">RAM</th>
+              <td id="mode-summary-ram">—</td>
+            </tr>
+            <tr>
+              <th scope="row" data-i18n="spec_gpu">GPU</th>
+              <td id="mode-summary-gpu">—</td>
+            </tr>
+            <tr>
+              <th scope="row" data-i18n="spec_vram">VRAM</th>
+              <td id="mode-summary-vram">—</td>
+            </tr>
+          </table>
+        </div>
+
+        <div class="mode-cards">
+          <div class="mode-card" id="mode-card-local">
+            <div class="mode-icon" aria-hidden="true">🖥️</div>
+            <h3 data-i18n="mode_local_title">IA Local</h3>
+            <p data-i18n="mode_local_desc">Instala Ollama y un modelo en tu equipo. Todo queda en tu PC.</p>
+            <ul class="mode-details">
+              <li data-i18n="mode_local_priv">🔒 100% privado</li>
+              <li data-i18n="mode_local_perf">⚡ Según tu hardware</li>
+              <li data-i18n="mode_local_cost">💰 Sin costo recurrente</li>
+            </ul>
+            <button id="btn-mode-local" class="primary" data-i18n="mode_local_btn">Usar IA local →</button>
+            <p class="mode-warning hidden" id="mode-local-warning" data-i18n="mode_local_warn">
+              ⚠️ Puede ser lento con tu hardware actual
+            </p>
+          </div>
+
+          <div class="mode-card mode-card-api">
+            <div class="mode-icon" aria-hidden="true">☁️</div>
+            <h3 data-i18n="mode_api_title">API Externa</h3>
+            <p data-i18n="mode_api_desc">Conecta a DeepSeek, OpenAI u otro proveedor. Sin instalación pesada.</p>
+            <ul class="mode-details">
+              <li data-i18n="mode_api_perf">🚀 Modelos de alto rendimiento</li>
+              <li data-i18n="mode_api_easy">📦 Sin descargas grandes</li>
+              <li data-i18n="mode_api_cost">💳 Pago por uso</li>
+            </ul>
+            <button id="btn-mode-api" class="primary" data-i18n="mode_api_btn">Conectar API externa →</button>
+          </div>
+        </div>
+
+        <button id="btn-back-mode" class="secondary" data-i18n="mode_back">← Volver al scan</button>
+      </section>
+
+      <!-- Step 3: Results / Recommendation -->
+      <section id="step-results" class="step hidden"
+               data-i18n-section="results" aria-label="Analysis results">
+        <p id="results-mode-badge" class="results-mode-badge"></p>
+        <div id="result-card" class="card">
+          <h2 data-i18n="results_title">Your System</h2>
+          <div class="profile-badge" id="profile-badge" data-i18n="results_profile">Profile</div>
+
+          <table class="specs-table">
+            <tr>
+              <th scope="row" data-i18n="spec_cpu">CPU</th>
+              <td id="result-cpu">—</td>
+            </tr>
+            <tr>
+              <th scope="row" data-i18n="spec_ram">RAM</th>
+              <td id="result-ram">—</td>
+            </tr>
+            <tr>
+              <th scope="row" data-i18n="spec_gpu">GPU</th>
+              <td id="result-gpu">—</td>
+            </tr>
+            <tr>
+              <th scope="row" data-i18n="spec_vram">VRAM</th>
+              <td id="result-vram">—</td>
+            </tr>
+          </table>
+        </div>
+
+        <div id="recommendation-card" class="card highlight">
+          <h3 data-i18n="rec_title">Recommended Model</h3>
+          <p class="model-name" id="rec-model-name">—</p>
+          <div class="model-details">
+            <span id="rec-size">—</span>
+            <span id="rec-speed">—</span>
+          </div>
+          <p class="model-notes" id="rec-notes"></p>
+          <button id="btn-install" class="primary btn-lg" data-i18n="rec_install">Install →</button>
+          <div class="rec-alt-action">
+            <hr class="manual-divider" />
+            <p class="small" data-i18n="rec_api_hint">¿No quieres instalar modelos grandes?</p>
+            <button id="btn-results-to-api" class="secondary-outline" data-i18n="rec_api_btn">☁️ Conectar a API externa</button>
+          </div>
+        </div>
+
+        <div id="browser-info" class="card subtle">
+          <h4 data-i18n="browser_title">Detected Browser</h4>
+          <p id="result-browser">—</p>
+          <p class="small" id="result-browser-notes"></p>
+        </div>
+
+        <button id="btn-back-results" class="secondary" data-i18n="results_back">← Back to start</button>
+      </section>
+
+      <!-- Step 4: Installation Progress -->
+      <section id="step-installing" class="step hidden"
+               data-i18n-section="installing" aria-label="Installing" aria-live="polite">
+        <h2 data-i18n="install_title">Installing...</h2>
+        <div class="progress-steps" role="list">
+          <div class="progress-item" id="install-ollama" role="listitem"
+               aria-label="Pending: Installing Ollama">
+            <span class="status" aria-hidden="true">⬜</span>
+            <span class="step-label" data-i18n="install_ollama">Installing Ollama</span>
+          </div>
+          <div class="progress-item" id="install-model" role="listitem"
+               aria-label="Pending: Downloading model">
+            <span class="status" aria-hidden="true">⬜</span>
+            <span class="step-label" data-i18n="install_model">Downloading model</span>
+          </div>
+          <div class="progress-item" id="install-config" role="listitem"
+               aria-label="Pending: Configuring privacy">
+            <span class="status" aria-hidden="true">⬜</span>
+            <span class="step-label" data-i18n="install_config">Configuring privacy</span>
+          </div>
+          <div class="progress-item" id="install-ready" role="listitem"
+               aria-label="Pending: Finalizing">
+            <span class="status" aria-hidden="true">⬜</span>
+            <span class="step-label" data-i18n="install_finalize">Finalizing</span>
+          </div>
+        </div>
+        <div class="progress-bar-container" id="progress-bar-container">
+          <div class="progress-bar" id="progress-bar"
+               role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+        </div>
+        <p class="small" id="install-status-text" aria-live="polite" data-i18n="install_starting">Starting...</p>
+        <button id="btn-retry-install" class="secondary hidden" data-i18n="install_retry">Retry Installation</button>
+      </section>
+
+      <!-- Step 4.5: API Configuration -->
+      <section id="step-api-config" class="step hidden"
+               data-i18n-section="api-config" aria-label="API configuration">
+        <h2 data-i18n="api_title">Configurar API externa</h2>
+        <p data-i18n="api_intro">Conecta tu propia API key para usar modelos de alto rendimiento sin instalación local.</p>
+
+        <div class="api-form">
+          <div class="form-group">
+            <label for="api-provider" data-i18n="api_provider">Proveedor</label>
+            <select id="api-provider">
+              <option value="DeepSeek" data-i18n="api_provider_ds">DeepSeek</option>
+              <option value="OpenAI" data-i18n="api_provider_oa">OpenAI</option>
+              <option value="Custom" data-i18n="api_provider_custom">Custom (URL propia)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="api-url" data-i18n="api_url">API URL</label>
+            <input type="url" id="api-url" placeholder="https://api.deepseek.com" />
+          </div>
+
+          <div class="form-group">
+            <label for="api-key" data-i18n="api_key">API Key</label>
+            <div class="api-key-row">
+              <input type="password" id="api-key" placeholder="sk-..." />
+              <button id="btn-toggle-key" class="small-btn" data-i18n="api_key_show">Mostrar</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="api-model" data-i18n="api_model">Modelo</label>
+            <div class="api-model-row">
+              <input type="text" id="api-model" placeholder="deepseek-chat" />
+              <button id="btn-refresh-models" class="small-btn" data-i18n="api_refresh">↻</button>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group form-group-half">
+              <label for="api-temperature" data-i18n="api_temp">Temperatura</label>
+              <input type="number" id="api-temperature" min="0" max="2" step="0.1" value="0.7" />
+            </div>
+            <div class="form-group form-group-half">
+              <label for="api-max-tokens" data-i18n="api_max_tokens">Max tokens</label>
+              <input type="number" id="api-max-tokens" min="1" max="128000" step="1" value="2048" />
+            </div>
+          </div>
+
+          <div class="api-actions">
+            <button id="btn-test-api" class="primary" data-i18n="api_test">Probar conexión</button>
+            <span id="api-test-result" class="api-test-result" aria-live="polite"></span>
+          </div>
+
+          <div class="api-test-detail small hidden" id="api-test-detail"></div>
+        </div>
+
+        <div class="api-form-actions">
+          <button id="btn-save-api" class="primary btn-lg" data-i18n="api_save">Guardar y continuar →</button>
+        </div>
+        <button id="btn-back-api" class="secondary" data-i18n="api_back">← Volver</button>
+      </section>
+
+      <!-- Step 5: Ready -->
+      <section id="step-ready" class="step hidden"
+               data-i18n-section="ready" aria-label="Installation complete">
+        <div class="ready-icon" aria-hidden="true">⚔️</div>
+        <h2 id="ready-title" data-i18n="ready_title">Your Local AI is Ready!</h2>
+        <p data-i18n="ready_desc">St. Joan of Arc has completed the installation.</p>
+        <div class="ready-details card">
+          <p id="ready-model"><span data-i18n="ready_model">Model:</span> —</p>
+          <p id="ready-endpoint" data-i18n="ready_endpoint">Everything runs at <code>localhost:11434</code></p>
+          <p id="ready-telemetry" data-i18n="ready_telemetry">🔒 Telemetry disabled</p>
+        </div>
+        <div id="ready-api-actions" class="hidden">
+          <button id="btn-open-chat" class="primary btn-lg" data-i18n="ready_launch_api">Abrir Chat</button>
+          <button id="btn-edit-api" class="secondary-outline" data-i18n="ready_edit_api">⚙️ Cambiar API</button>
+        </div>
+        <div id="ready-local-actions">
+          <button id="btn-launch" class="primary btn-lg" data-i18n="ready_launch">Open Local Chat</button>
+          <details class="post-install-tips">
+            <summary data-i18n="ready_more">More options</summary>
+            <p class="small" data-i18n="ready_more_webui">For an advanced chat interface, install <a href="https://openwebui.com" target="_blank" rel="noopener">Open WebUI</a>.</p>
+            <p class="small" data-i18n="ready_more_agents">For autonomous agents, explore <a href="https://openclaw.ai" target="_blank" rel="noopener">OpenClaw</a> and other tools.</p>
+          </details>
+        </div>
+        <button id="btn-restart" class="secondary" data-i18n="ready_restart">← Start Over</button>
+      </section>
+    </main>
+
+    <footer>
+      <p class="small">St. Joan of Arc v0.1.0 — AgentBox. All local. Nothing leaves your computer.</p>
+    </footer>
+  </div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

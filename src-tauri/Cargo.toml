@@ -1,0 +1,43 @@
+[package]
+name = "st-joan-of-arc"
+version = "0.1.0"
+description = "St. Joan of Arc — IA local para todos. AgentBox."
+authors = []
+edition = "2021"
+
+[lib]
+name = "st_joan_of_arc_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-shell = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+# Hardware detection
+sysinfo = "0.33"
+
+# HTTP client for model table, downloads, Ollama install, and external API calls
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json"] }
+
+# Error handling
+anyhow = "1"
+thiserror = "2"
+
+# Async runtime
+tokio = { version = "1", features = ["full"] }
+sha2 = "0.10"
+
+[features]
+default = ["custom-protocol"]
+custom-protocol = ["tauri/custom-protocol"]
+
+[profile.release]
+strip = true
+lto = true
+codegen-units = 1
+panic = "abort"

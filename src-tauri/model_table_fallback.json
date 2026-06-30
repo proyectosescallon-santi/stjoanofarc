@@ -1,0 +1,70 @@
+{
+  "version": "1.0.0",
+  "updated_at": "2026-06-16",
+  "recommendations": {
+    "CpuOnly": [
+      {
+        "name": "Phi-3 Mini",
+        "ollama_tag": "phi3:3.8b-mini-4k-instruct-q4_K_M",
+        "huggingface_id": "microsoft/Phi-3-mini-4k-instruct-q4_K_M",
+        "size_gb": 2.5,
+        "tokens_per_sec": 12,
+        "notes": "Mejor opción para hardware limitado"
+      },
+      {
+        "name": "Qwen 2.5 1.5B",
+        "ollama_tag": "qwen2.5:1.5b-instruct-q4_K_M",
+        "huggingface_id": "Qwen/Qwen2.5-1.5B-Instruct-Q4_K_M",
+        "size_gb": 1.2,
+        "tokens_per_sec": 18,
+        "notes": "Alternativa más ligera"
+      }
+    ],
+    "ConsumerGpu": [
+      {
+        "name": "Qwen 3 8B",
+        "ollama_tag": "qwen3:8b-instruct-q4_K_M",
+        "huggingface_id": "Qwen/Qwen3-8B-Instruct-Q4_K_M",
+        "size_gb": 4.7,
+        "tokens_per_sec": 25,
+        "notes": "Mejor equilibrio calidad/rendimiento"
+      }
+    ],
+    "ProsumerGpu": [
+      {
+        "name": "Mistral Nemo 12B",
+        "ollama_tag": "mistral-nemo:12b-instruct-2407-q4_K_M",
+        "huggingface_id": "mistralai/Mistral-Nemo-Instruct-2407-Q4_K_M",
+        "size_gb": 7.5,
+        "tokens_per_sec": 35,
+        "notes": "Respuesta fluida, ideal para uso diario"
+      },
+      {
+        "name": "Gemma 4 12B",
+        "ollama_tag": "gemma4:12b-it-q4_K_M",
+        "huggingface_id": "google/gemma-4-12b-it-Q4_K_M",
+        "size_gb": 6.9,
+        "tokens_per_sec": 30,
+        "notes": "Multimodal con audio nativo"
+      }
+    ],
+    "PowerUser": [
+      {
+        "name": "Qwen 3 14B",
+        "ollama_tag": "qwen3:14b-instruct-q5_K_M",
+        "huggingface_id": "Qwen/Qwen3-14B-Instruct-Q5_K_M",
+        "size_gb": 9.0,
+        "tokens_per_sec": 45,
+        "notes": "Alto rendimiento en hardware potente"
+      },
+      {
+        "name": "Qwen 3 32B",
+        "ollama_tag": "qwen3:32b-instruct-q5_K_M",
+        "huggingface_id": "Qwen/Qwen3-32B-Instruct-Q5_K_M",
+        "size_gb": 20.0,
+        "tokens_per_sec": 50,
+        "notes": "Máxima capacidad, requiere VRAM abundante"
+      }
+    ]
+  }
+}
