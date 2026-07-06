@@ -20,8 +20,8 @@ from pathlib import Path
 from datetime import datetime
 
 # ── Config ────────────────────────────────────────────────────────────────
-GIST_URL = "https://gist.githubusercontent.com/proyectosescallon-sati/GIST_ID/raw/setup_colab.py"
-# ^ Replace GIST_ID after uploading to GitHub Gist
+RAW_URL = "https://raw.githubusercontent.com/proyectosescallon-santi/stjoanofarc/main/scripts/colab/setup_colab.py"
+# Archivo servido directo desde el repo de GitHub (rama main)
 
 DRIVE_BASE = Path("/content/drive/MyDrive/StJoanAudit")
 SCRIPTS_DIR = DRIVE_BASE / "scripts"
@@ -38,10 +38,10 @@ def ensure_dirs():
     SCRIPTS_DIR.mkdir(parents=True, exist_ok=True)
 
 def sync_setup_script():
-    """Try to download latest setup_colab.py from Gist, fall back to local."""
-    log("Descargando última versión de setup_colab.py desde Gist...")
+    """Try to download latest setup_colab.py from GitHub, fall back to local."""
+    log("Descargando última versión de setup_colab.py desde GitHub...")
     result = subprocess.run(
-        f"wget -q -O {LOCAL_SETUP} {GIST_URL}",
+        f"wget -q -O {LOCAL_SETUP} {RAW_URL}",
         shell=True,
         capture_output=True,
         text=True,
@@ -112,10 +112,10 @@ def main():
     log("Listo. Revisa los reportes en:")
     log(f"  {DRIVE_BASE / 'reports'}/")
     log("")
-    log("💡 Para automatizar:")
-    log("   1. Sube setup_colab.py a un Gist público")
-    log("   2. Reemplaza GIST_ID en daily_run.py")
-    log("   3. En Colab: !python daily_run.py")
+    log("💡 Para ejecutar en Colab:")
+    log("   1. Abre el notebook en Colab")
+    log("   2. Ejecuta las celdas en orden")
+    log("   3. O directamente: !python daily_run.py")
 
 if __name__ == "__main__":
     main()
