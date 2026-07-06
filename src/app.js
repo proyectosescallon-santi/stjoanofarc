@@ -464,7 +464,7 @@ function switchLang(lang) {
         document.getElementById('ready-title').textContent = t('ready_api_title');
         document.querySelector('#step-ready > p:first-of-type').textContent = t('ready_api_desc');
         document.getElementById('ready-model').textContent = t('ready_api_model') + ' ' + (apiConfig.model || '—');
-        document.getElementById('ready-endpoint').innerHTML = t('ready_api_endpoint', { provider: apiConfig.provider });
+        document.getElementById('ready-endpoint').textContent = t('ready_api_endpoint', { provider: apiConfig.provider });
         document.getElementById('ready-telemetry').textContent = t('ready_api_notelemetry');
       } else {
         const rm = document.getElementById('ready-model');
@@ -1081,7 +1081,7 @@ function showReadyApi() {
   // We'll just set textContent directly after the title for clarity
   document.querySelector('#step-ready > p:first-of-type').textContent = t('ready_api_desc');
   document.getElementById('ready-model').textContent = t('ready_api_model') + ' ' + (apiConfig.model || '—');
-  document.getElementById('ready-endpoint').innerHTML = t('ready_api_endpoint', { provider });
+  document.getElementById('ready-endpoint').textContent = t('ready_api_endpoint', { provider });
   document.getElementById('ready-telemetry').textContent = t('ready_api_notelemetry');
 
   document.getElementById('ready-local-actions').classList.add('hidden');
@@ -1633,7 +1633,10 @@ function renderSidebarHistory() {
   if (!container) return;
   const history = loadChatHistory();
   if (history.length === 0) {
-    container.innerHTML = '<div class="sidebar-history-empty">No conversations yet.</div>';
+    const emptyDiv = document.createElement('div');
+    emptyDiv.className = 'sidebar-history-empty';
+    emptyDiv.textContent = 'No conversations yet.';
+    container.appendChild(emptyDiv);
     return;
   }
   const sorted = [...history].sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));

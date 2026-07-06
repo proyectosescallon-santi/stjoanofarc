@@ -362,7 +362,8 @@ def run_audit(secrets: dict):
         # Check for hardcoded secrets
         import re
         secret_patterns = [
-            (r'(?i)api[_-]?key\s*[=:]\s*["\'][^"\']+["\']', "Posible API key hardcodeada"),
+            # API key assignment with a real-looking value (not empty string, label, or placeholder)
+            (r'(?i)api[_-]?key\s*[=:]\s*["\'](?!\s*$)(?!.*\b(?:API Key|api_key|Clave|label|placeholder|i18n|t\(|getItem)\b)[A-Za-z0-9_\-]{8,}["\']', "Posible API key hardcodeada"),
             (r'(?i)sk-[a-zA-Z0-9]{20,}', "Posible OpenAI/DeepSeek key hardcodeada"),
             (r'(?i)ghp_[a-zA-Z0-9]{36}', "Posible GitHub token hardcodeado"),
         ]
