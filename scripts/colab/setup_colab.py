@@ -525,7 +525,7 @@ def run_audit(secrets: dict):
 
 # ── Phase 6: Verify OpenClaw Works ───────────────────────────────────────
 
-def verify_openclaw():
+def verify_openclaw(api_key=None):
     """Verify OpenClaw is installed and can run."""
     log_title("Fase 6: Verificar OpenClaw")
 
@@ -536,7 +536,7 @@ def verify_openclaw():
         log("  ⚠ OpenClaw no responde al comando 'openclaw'")
 
     # Write a .env file with the DeepSeek key if available
-    if secrets.get("DEEPSEEK_KEY"):
+    if api_key:
         env_file = WORKSPACE_DIR / ".env"
         env_file.write_text(f"DEEPSEEK_API_KEY={secrets['DEEPSEEK_KEY']}\n")
         log("  ✓ .env escrito en workspace")
@@ -579,7 +579,7 @@ def main():
         report_path = None
 
     try:
-        verify_openclaw()
+        verify_openclaw(secrets.get("DEEPSEEK_KEY"))
     except Exception as e:
         log(f"  ✗ Error verificando OpenClaw: {e}")
 
@@ -598,6 +598,18 @@ def main():
     log("Para ejecutar diariamente:")
     log("  !python daily_run.py")
     log("")
+
+    # Copy daily_run.py to scripts/ (if not already there)
+    scripts_dir = DRIVE_BASE / "scripts"
+    scripts_dir.mkdir(parents=True, exist_ok=True)
+    daily_src = REPO_DIR / "scripts" / "colab" / "daily_run.py"
+    daily_dst = scripts_dir / "daily_run.py"
+    if not daily_dst.exists() and daily_src.exists():
+        import shutil
+        shutil.copy(str(daily_src), str(daily_dst))
+        log("  ✓ daily_run.py copiado a scripts/")
+    elif not daily_dst.exists():
+        log("  ⚠ daily_run.py no encontrado en repo (se creará manualmente)")
 
     # Save execution log
     log_path = REPORTS_DIR / f"run_{datetime.now().strftime('%Y%m%d_%H%M%S')}.log"
