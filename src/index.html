@@ -321,16 +321,19 @@
             </div>
           </div>
 
-          <div class="form-row">
-            <div class="form-group form-group-half">
-              <label for="api-temperature" data-i18n="api_temp">Temperatura</label>
-              <input type="number" id="api-temperature" min="0" max="2" step="0.1" value="0.7" />
+          <details class="api-advanced-toggle">
+            <summary class="advanced-summary" data-i18n="api_advanced">Advanced settings</summary>
+            <div class="form-row">
+              <div class="form-group form-group-half">
+                <label for="api-temperature" data-i18n="api_temp">Temperature</label>
+                <input type="number" id="api-temperature" min="0" max="2" step="0.1" value="0.7" />
+              </div>
+              <div class="form-group form-group-half">
+                <label for="api-max-tokens" data-i18n="api_max_tokens">Max tokens</label>
+                <input type="number" id="api-max-tokens" min="1" max="128000" step="1" value="2048" />
+              </div>
             </div>
-            <div class="form-group form-group-half">
-              <label for="api-max-tokens" data-i18n="api_max_tokens">Max tokens</label>
-              <input type="number" id="api-max-tokens" min="1" max="128000" step="1" value="2048" />
-            </div>
-          </div>
+          </details>
 
           <div class="api-actions">
             <button id="btn-test-api" class="primary" data-i18n="api_test">Probar conexión</button>
@@ -371,7 +374,84 @@
         </div>
         <button id="btn-restart" class="secondary" data-i18n="ready_restart">← Start Over</button>
       </section>
-    </main>
+
+      <!-- Step 6: Chat Interface -->
+      <section id="step-chat" class="step hidden"
+         data-i18n-section="chat" aria-label="Chat interface">
+
+  <aside id="chat-sidebar" class="chat-sidebar">
+    <div class="sidebar-header">
+      <span class="sidebar-logo">⚔</span>
+      <span class="sidebar-title">St. Joan</span>
+    </div>
+    <button id="btn-sidebar-new" class="sidebar-new-btn" data-i18n="chat_new">
+      <span>➕</span> <span data-i18n="chat_new">New Chat</span>
+    </button>
+    <div class="sidebar-section-header" data-i18n="chat_history_title">Chat History</div>
+    <div id="sidebar-history" class="sidebar-history"></div>
+    <div class="sidebar-footer">
+      <button id="btn-sidebar-settings" class="sidebar-footer-btn" data-i18n="ready_edit_api">
+        <span>⚙</span> <span data-i18n="ready_edit_api">Settings</span>
+      </button>
+    </div>
+  </aside>
+
+  <div class="chat-main">
+    <div class="chat-toolbar">
+      <button id="btn-chat-back" class="chat-toolbar-btn" data-i18n="chat_back_btn">← Back</button>
+      <button id="btn-chat-clear" class="chat-toolbar-btn" data-i18n="chat_clear_btn">Clear</button>
+    </div>
+    <div id="chat-messages" class="chat-messages" role="log" aria-live="polite"></div>
+    <div class="chat-input-area">
+      <div class="chat-attachment">
+        <div id="chat-file-chip" class="chat-file-chip hidden">
+          <span id="chat-file-name"></span>
+          <button id="btn-chat-remove-file" class="chat-chip-remove" aria-label="Remove file">✕</button>
+        </div>
+      </div>
+      <div class="chat-input-row">
+        <button id="btn-chat-attach" class="chat-attach-btn" title="Attach file">📎</button>
+        <textarea id="chat-input" class="chat-input" rows="1" placeholder="Ask something..." data-i18n-placeholder="chat_placeholder" aria-label="Chat message input"></textarea>
+        <button id="btn-chat-send" class="primary chat-send-btn" data-i18n="chat_send">Send</button>
+      </div>
+    </div>
+  </div>
+</section>
+<input type="file" id="chat-file-input" class="hidden" accept=".txt,.md,.csv,.png,.jpg,.jpeg,.gif,.webp" />
+
+<div id="settings-overlay" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-label="Settings">
+  <div class="modal-content settings-modal">
+    <div class="modal-header">
+      <h3 data-i18n="settings_title">Settings</h3>
+      <button id="btn-settings-close" class="chat-icon-btn" aria-label="Close" data-i18n-aria-label="close">✕</button>
+    </div>
+    <div class="settings-body">
+      <label class="settings-label" data-i18n="settings_provider">Provider</label>
+      <select id="settings-provider" class="settings-input">
+        <option value="DeepSeek">DeepSeek</option>
+        <option value="OpenAI">OpenAI</option>
+        <option value="Custom">Custom</option>
+      </select>
+      <label class="settings-label" data-i18n="settings_api_url">API URL</label>
+      <input type="url" id="settings-url" class="settings-input" placeholder="https://api.deepseek.com" />
+      <label class="settings-label" data-i18n="settings_api_key">API Key</label>
+      <div class="settings-key-row">
+        <input type="password" id="settings-key" class="settings-input key-input" />
+        <button id="btn-settings-toggle-key" class="secondary small-btn toggle-btn" data-i18n="show_key">Show</button>
+      </div>
+      <label class="settings-label" data-i18n="settings_model">Model</label>
+      <div class="settings-model-row">
+        <input type="text" id="settings-model" class="settings-input" placeholder="deepseek-chat" />
+      </div>
+      <div class="settings-actions">
+        <button id="btn-settings-test" class="secondary small-btn" data-i18n="test_connection">Test Connection</button>
+        <button id="btn-settings-save" class="primary small-btn" data-i18n="save">Save</button>
+      </div>
+      <p id="settings-result" class="settings-result hidden"></p>
+    </div>
+  </div>
+</div>
+        </main>
 
     <footer>
       <p class="small">St. Joan of Arc v0.1.0 — AgentBox. All local. Nothing leaves your computer.</p>

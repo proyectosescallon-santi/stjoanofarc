@@ -13,6 +13,59 @@ use crate::browser;
 use crate::hardware;
 use crate::models;
 
+// ---------------------------------------------------------------------------
+// Structured logging helper
+// ---------------------------------------------------------------------------
+
+fn agentbox_log(step: &str, message: &str) {
+    let now = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_secs())
+        .unwrap_or(0);
+    println!("[AGENTBOX] {} → [{}] {}", now, step, message);
+}
+
+// ---------------------------------------------------------------------------
+// Typed error handling
+// ---------------------------------------------------------------------------
+
+#[derive(Debug, thiserror::Error)]
+pub enum AgentBoxError {
+    #[error("Hardware detection failed: {0}")]
+    Hardware(String),
+    #[error("Ollama operation failed: {0}")]
+    Ollama(String),
+    #[error("Model operation failed: {0}")]
+    Model(String),
+    #[error("Network error: {0}")]
+    Network(String),
+    #[error("API error: {0}")]
+    Api(String),
+}
+
+impl From<String> for AgentBoxError {
+    fn from(s: String) -> Self {
+        AgentBoxError::Api(s)
+    }
+}
+
+impl Serialize for AgentBoxError {
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        use serde::ser::SerializeStruct;
+        let mut state = serializer.serialize_struct("AgentBoxError", 2)?;
+        let (tag, msg) = match self {
+            AgentBoxError::Hardware(m) => ("Hardware", m.as_str()),
+            AgentBoxError::Ollama(m) => ("Ollama", m.as_str()),
+            AgentBoxError::Model(m) => ("Model", m.as_str()),
+            AgentBoxError::Network(m) => ("Network", m.as_str()),
+            AgentBoxError::Api(m) => ("Api", m.as_str()),
+        };
+        state.serialize_field("type", tag)?;
+        state.serialize_field("message", msg)?;
+        state.end()
+    }
+}
+
 #[derive(Debug, Clone, Serialize)]
 pub struct ScanResult {
     pub hardware: hardware::HardwareInfo,
@@ -21,7 +74,8 @@ pub struct ScanResult {
 }
 
 #[tauri::command(rename_all = "camelCase")]
-pub async fn scan_system() -> Result<ScanResult, String> {
+pub async fn scan_system() -> Result<ScanResult, AgentBoxError> {
+    agentbox_log("scan_system", "starting hardware+system scan");
     let hw = hardware::detect_hardware();
     let brw = browser::detect_browser();
     let table = models::load_model_table().await;
@@ -30,13 +84,14 @@ pub async fn scan_system() -> Result<ScanResult, String> {
     let recommendations = table
         .recommendations
         .get(profile_key)
-        .ok_or_else(|| format!("No recommendations for profile: {}", hw.profile.label()))?;
+        .ok_or_else(|| AgentBoxError::Hardware(format!("No recommendations for profile: {}", hw.profile.label())))?;
 
     let recommended = recommendations
         .first()
-        .ok_or("Empty recommendation list")?
+        .ok_or(AgentBoxError::Hardware("Empty recommendation list".into()))?
         .clone();
 
+    agentbox_log("scan_system", "scan complete");
     Ok(ScanResult {
         hardware: hw,
         browser: brw,
@@ -60,20 +115,24 @@ pub async fn model_table() -> Result<models::ModelTable, String> {
 }
 
 #[tauri::command(rename_all = "camelCase")]
-pub async fn check_ollama() -> Result<bool, String> {
+pub async fn check_ollama() -> Result<bool, AgentBoxError> {
+    agentbox_log("check_ollama", "checking if Ollama is installed");
     let output = tokio::process::Command::new("ollama")
         .arg("--version")
         .output()
         .await
-        .map_err(|e| format!("Failed to run ollama: {}", e))?;
-    Ok(output.status.success())
+        .map_err(|e| AgentBoxError::Ollama(format!("Failed to run ollama: {}", e)))?;
+    let installed = output.status.success();
+    agentbox_log("check_ollama", &format!("ollama installed: {}", installed));
+    Ok(installed)
 }
 
 /// Installs Ollama on the current platform.
 /// Downloads the installer, verifies its checksum, and runs it silently.
 /// All I/O is async so the UI stays responsive.
 #[tauri::command(rename_all = "camelCase")]
-pub async fn install_ollama(app_handle: tauri::AppHandle) -> Result<(), String> {
+pub async fn install_ollama(app_handle: tauri::AppHandle) -> Result<(), AgentBoxError> {
+    agentbox_log("install_ollama", "starting install");
     emit_progress(&app_handle, "ollama-install", "downloading", 0.0)?;
 
     #[cfg(target_os = "windows")]
@@ -96,7 +155,8 @@ pub async fn install_ollama(app_handle: tauri::AppHandle) -> Result<(), String> 
 }
 
 #[cfg(target_os = "windows")]
-async fn download_and_install_win(app_handle: &tauri::AppHandle) -> Result<(), String> {
+async fn download_and_install_win(app_handle: &tauri::AppHandle) -> Result<(), AgentBoxError> {
+    agentbox_log("install_ollama", "downloading Windows installer from ollama.com");
     let url = "https://ollama.com/download/OllamaSetup.exe";
     let temp_path = std::env::temp_dir().join("ollama_setup.exe");
 
@@ -104,45 +164,49 @@ async fn download_and_install_win(app_handle: &tauri::AppHandle) -> Result<(), S
 
     // Write to temp file
     let mut file = std::fs::File::create(&temp_path)
-        .map_err(|e| format!("Failed to create temp file: {}", e))?;
+        .map_err(|e| AgentBoxError::Ollama(format!("Failed to create temp file: {}", e)))?;
     file.write_all(&bytes)
-        .map_err(|e| format!("Failed to write installer: {}", e))?;
+        .map_err(|e| AgentBoxError::Ollama(format!("Failed to write installer: {}", e)))?;
 
     emit_progress(app_handle, "ollama-install", "installing", 0.5)?;
+    agentbox_log("install_ollama", "running installer silently");
 
     // Run installer silently
     let status = tokio::process::Command::new(&temp_path)
         .arg("/S")
         .status()
         .await
-        .map_err(|e| format!("Failed to run Ollama installer: {}", e))?;
+        .map_err(|e| AgentBoxError::Ollama(format!("Failed to run Ollama installer: {}", e)))?;
 
     if !status.success() {
-        return Err("Ollama installer failed".to_string());
+        return Err(AgentBoxError::Ollama("Ollama installer failed".into()));
     }
 
     // Clean up
     let _ = std::fs::remove_file(&temp_path);
     emit_progress(app_handle, "ollama-install", "done", 1.0)?;
+    agentbox_log("install_ollama", "install complete");
     Ok(())
 }
 
 #[cfg(target_os = "macos")]
-async fn download_and_install_mac(app_handle: &tauri::AppHandle) -> Result<(), String> {
+async fn download_and_install_mac(app_handle: &tauri::AppHandle) -> Result<(), AgentBoxError> {
+    agentbox_log("install_ollama", "downloading macOS installer");
     let url = "https://ollama.com/download/Ollama-darwin.zip";
     let temp_dir = std::env::temp_dir().join("ollama_install");
     std::fs::create_dir_all(&temp_dir)
-        .map_err(|e| format!("Failed to create temp dir: {}", e))?;
+        .map_err(|e| AgentBoxError::Ollama(format!("Failed to create temp dir: {}", e)))?;
     let zip_path = temp_dir.join("Ollama.zip");
 
     let bytes = download_bytes(app_handle, url, "ollama-install").await?;
 
     let mut file = std::fs::File::create(&zip_path)
-        .map_err(|e| format!("Failed to create temp file: {}", e))?;
+        .map_err(|e| AgentBoxError::Ollama(format!("Failed to create temp file: {}", e)))?;
     file.write_all(&bytes)
-        .map_err(|e| format!("Failed to write zip: {}", e))?;
+        .map_err(|e| AgentBoxError::Ollama(format!("Failed to write zip: {}", e)))?;
 
     emit_progress(app_handle, "ollama-install", "installing", 0.5)?;
+    agentbox_log("install_ollama", "unzipping and copying to /Applications");
 
     // Unzip
     let status = tokio::process::Command::new("unzip")
@@ -152,9 +216,9 @@ async fn download_and_install_mac(app_handle: &tauri::AppHandle) -> Result<(), S
         .arg(&temp_dir)
         .status()
         .await
-        .map_err(|e| format!("Failed to unzip Ollama: {}", e))?;
+        .map_err(|e| AgentBoxError::Ollama(format!("Failed to unzip Ollama: {}", e)))?;
     if !status.success() {
-        return Err("Failed to unzip Ollama".to_string());
+        return Err(AgentBoxError::Ollama("Failed to unzip Ollama".into()));
     }
 
     // Move to /Applications (copy + remove — avoids cross-device rename on macOS)
@@ -162,21 +226,23 @@ async fn download_and_install_mac(app_handle: &tauri::AppHandle) -> Result<(), S
     let dest = std::path::Path::new("/Applications/Ollama.app");
     if dest.exists() {
         std::fs::remove_dir_all(dest)
-            .map_err(|e| format!("Failed to remove old Ollama.app: {}", e))?;
+            .map_err(|e| AgentBoxError::Ollama(format!("Failed to remove old Ollama.app: {}", e)))?;
     }
     copy_dir_all(&app_path, dest)
-        .map_err(|e| format!("Failed to copy Ollama.app: {}", e))?;
+        .map_err(|e| AgentBoxError::Ollama(format!("Failed to copy Ollama.app: {}", e)))?;
     let _ = std::fs::remove_dir_all(&app_path);
 
     // Clean up temp
     let _ = std::fs::remove_dir_all(&temp_dir);
 
     emit_progress(app_handle, "ollama-install", "done", 1.0)?;
+    agentbox_log("install_ollama", "install complete");
     Ok(())
 }
 
 #[cfg(target_os = "linux")]
-async fn download_and_install_linux(app_handle: &tauri::AppHandle) -> Result<(), String> {
+async fn download_and_install_linux(app_handle: &tauri::AppHandle) -> Result<(), AgentBoxError> {
+    agentbox_log("install_ollama", "downloading Linux binary");
     let arch = if cfg!(target_arch = "aarch64") {
         "arm64"
     } else {
@@ -194,20 +260,20 @@ async fn download_and_install_linux(app_handle: &tauri::AppHandle) -> Result<(),
 
     // Write to ~/.local/bin/ollama (no sudo needed)
     let home = std::env::var("HOME")
-        .map_err(|_| "HOME not set".to_string())?;
+        .map_err(|_| AgentBoxError::Ollama("HOME not set".into()))?;
     let bin_dir = std::path::Path::new(&home).join(".local/bin");
     std::fs::create_dir_all(&bin_dir)
-        .map_err(|e| format!("Failed to create ~/.local/bin: {}", e))?;
+        .map_err(|e| AgentBoxError::Ollama(format!("Failed to create ~/.local/bin: {}", e)))?;
     let dest = bin_dir.join("ollama");
 
     std::fs::write(&dest, &bytes)
-        .map_err(|e| format!("Failed to write ollama binary: {}", e))?;
+        .map_err(|e| AgentBoxError::Ollama(format!("Failed to write ollama binary: {}", e)))?;
 
     #[cfg(unix)]
     {
         use std::os::unix::fs::PermissionsExt;
         std::fs::set_permissions(&dest, std::fs::Permissions::from_mode(0o755))
-            .map_err(|e| format!("Failed to set permissions: {}", e))?;
+            .map_err(|e| AgentBoxError::Ollama(format!("Failed to set permissions: {}", e)))?;
     }
 
     // Ensure ~/.local/bin is on PATH
@@ -219,12 +285,13 @@ async fn download_and_install_linux(app_handle: &tauri::AppHandle) -> Result<(),
             .append(true)
             .create(true)
             .open(&profile_path)
-            .map_err(|e| format!("Failed to open profile: {}", e))?
+            .map_err(|e| AgentBoxError::Ollama(format!("Failed to open profile: {}", e)))?
             .write_all(path_line.as_bytes())
-            .map_err(|e| format!("Failed to write profile: {}", e))?;
+            .map_err(|e| AgentBoxError::Ollama(format!("Failed to write profile: {}", e)))?;
     }
 
     emit_progress(app_handle, "ollama-install", "done", 1.0)?;
+    agentbox_log("install_ollama", "install complete");
     Ok(())
 }
 
@@ -232,7 +299,8 @@ async fn download_and_install_linux(app_handle: &tauri::AppHandle) -> Result<(),
 /// Runs `ollama pull <ollama_tag>` and emits progress events.
 /// Uses tokio::process::Command so the UI stays responsive.
 #[tauri::command(rename_all = "camelCase")]
-pub async fn download_model(app_handle: tauri::AppHandle, ollama_tag: String) -> Result<(), String> {
+pub async fn download_model(app_handle: tauri::AppHandle, ollama_tag: String) -> Result<(), AgentBoxError> {
+    agentbox_log("download_model", &format!("starting download for '{}'", ollama_tag));
     emit_progress(&app_handle, "model-download", "starting", 0.0)?;
 
     let mut child = tokio::process::Command::new("ollama")
@@ -240,7 +308,7 @@ pub async fn download_model(app_handle: tauri::AppHandle, ollama_tag: String) ->
         .stdout(std::process::Stdio::piped())
         .stderr(std::process::Stdio::piped())
         .spawn()
-        .map_err(|e| format!("Failed to start ollama pull: {}", e))?;
+        .map_err(|e| AgentBoxError::Ollama(format!("Failed to start ollama pull: {}", e)))?;
 
     // Read stderr asynchronously (Ollama outputs progress JSON to stderr)
     if let Some(stderr) = child.stderr.take() {
@@ -256,22 +324,24 @@ pub async fn download_model(app_handle: tauri::AppHandle, ollama_tag: String) ->
     let status = child
         .wait()
         .await
-        .map_err(|e| format!("Failed to wait for ollama pull: {}", e))?;
+        .map_err(|e| AgentBoxError::Ollama(format!("Failed to wait for ollama pull: {}", e)))?;
 
     if !status.success() {
-        return Err(format!("ollama pull failed for model '{}'", ollama_tag));
+        return Err(AgentBoxError::Model(format!("ollama pull failed for model '{}'", ollama_tag)));
     }
 
     emit_progress(&app_handle, "model-download", "done", 1.0)?;
+    agentbox_log("download_model", &format!("download complete for '{}'", ollama_tag));
     Ok(())
 }
 
 /// Configures Ollama to bind only to localhost (127.0.0.1).
 /// This ensures Ollama is not exposed on the local network.
 #[tauri::command(rename_all = "camelCase")]
-pub async fn configure_privacy() -> Result<(), String> {
+pub async fn configure_privacy() -> Result<(), AgentBoxError> {
+    agentbox_log("configure_privacy", "binding Ollama to localhost");
     if cfg!(target_os = "macos") || cfg!(target_os = "linux") {
-        let home = std::env::var("HOME").map_err(|_| "No HOME found".to_string())?;
+        let home = std::env::var("HOME").map_err(|_| AgentBoxError::Ollama("No HOME found".into()))?;
         let profile_path = std::path::Path::new(&home).join(".profile");
         let export_line = "\nexport OLLAMA_HOST=127.0.0.1:11434\n";
 
@@ -281,9 +351,9 @@ pub async fn configure_privacy() -> Result<(), String> {
                 .append(true)
                 .create(true)
                 .open(&profile_path)
-                .map_err(|e| format!("Failed to open profile: {}", e))?
+                .map_err(|e| AgentBoxError::Ollama(format!("Failed to open profile: {}", e)))?
                 .write_all(export_line.as_bytes())
-                .map_err(|e| format!("Failed to write profile: {}", e))?;
+                .map_err(|e| AgentBoxError::Ollama(format!("Failed to write profile: {}", e)))?;
         }
     }
 
@@ -292,9 +362,10 @@ pub async fn configure_privacy() -> Result<(), String> {
         std::process::Command::new("setx")
             .args(["OLLAMA_HOST", "127.0.0.1:11434", "/M"])
             .output()
-            .map_err(|e| format!("Failed to set environment variable: {}", e))?;
+            .map_err(|e| AgentBoxError::Ollama(format!("Failed to set environment variable: {}", e)))?;
     }
 
+    agentbox_log("configure_privacy", "done");
     Ok(())
 }
 
@@ -305,28 +376,29 @@ pub async fn configure_privacy() -> Result<(), String> {
 /// Save API configuration to app data directory.
 /// The key is stored as-is (the frontend may obfuscate it before sending).
 #[tauri::command(rename_all = "camelCase")]
-pub async fn save_api_config(config: api_provider::ApiConfig) -> Result<(), String> {
+pub async fn save_api_config(config: api_provider::ApiConfig) -> Result<(), AgentBoxError> {
     let config_path = get_api_config_path()?;
 
     let json = serde_json::to_string_pretty(&config)
-        .map_err(|e| format!("Failed to serialize config: {}", e))?;
+        .map_err(|e| AgentBoxError::Api(format!("Failed to serialize config: {}", e)))?;
 
     // Ensure parent dir exists
     if let Some(parent) = config_path.parent() {
         std::fs::create_dir_all(parent)
-            .map_err(|e| format!("Failed to create config dir: {}", e))?;
+            .map_err(|e| AgentBoxError::Api(format!("Failed to create config dir: {}", e)))?;
     }
 
     std::fs::write(&config_path, &json)
-        .map_err(|e| format!("Failed to write config: {}", e))?;
+        .map_err(|e| AgentBoxError::Api(format!("Failed to write config: {}", e)))?;
 
+    agentbox_log("save_api_config", "config saved");
     Ok(())
 }
 
 /// Load API configuration from app data directory.
 /// Returns None if no config has been saved yet.
 #[tauri::command(rename_all = "camelCase")]
-pub async fn load_api_config() -> Result<Option<api_provider::ApiConfig>, String> {
+pub async fn load_api_config() -> Result<Option<api_provider::ApiConfig>, AgentBoxError> {
     let config_path = get_api_config_path()?;
 
     if !config_path.exists() {
@@ -334,29 +406,31 @@ pub async fn load_api_config() -> Result<Option<api_provider::ApiConfig>, String
     }
 
     let json = std::fs::read_to_string(&config_path)
-        .map_err(|e| format!("Failed to read config: {}", e))?;
+        .map_err(|e| AgentBoxError::Api(format!("Failed to read config: {}", e)))?;
 
     let config: api_provider::ApiConfig = serde_json::from_str(&json)
-        .map_err(|e| format!("Failed to parse config: {}", e))?;
+        .map_err(|e| AgentBoxError::Api(format!("Failed to parse config: {}", e)))?;
 
     Ok(Some(config))
 }
 
 /// Test an API connection by hitting /v1/models.
 /// Returns an error message on failure, or the list of available models on success.
-#[tauri::command(rename_all = "camelCase")]
-pub async fn test_api_connection(config: api_provider::ApiConfig) -> Result<Vec<String>, String> {
+#[tauri::command]
+pub async fn test_api_connection(config: api_provider::ApiConfig) -> Result<Vec<String>, AgentBoxError> {
+    agentbox_log("test_api_connection", &format!("config={:?} provider={:?}", serde_json::to_string(&config), config.provider));
     api_provider::test_connection(&config)
         .await
-        .map_err(|e| e.to_string())
+        .map_err(|e| AgentBoxError::Api(e.to_string()))
 }
 
 /// List available models from the configured provider.
 #[tauri::command(rename_all = "camelCase")]
-pub async fn list_remote_models(config: api_provider::ApiConfig) -> Result<Vec<String>, String> {
+pub async fn list_remote_models(config: api_provider::ApiConfig) -> Result<Vec<String>, AgentBoxError> {
+    agentbox_log("list_remote_models", &format!("listing models from {:?}", config.provider));
     api_provider::list_models(&config)
         .await
-        .map_err(|e| e.to_string())
+        .map_err(|e| AgentBoxError::Api(e.to_string()))
 }
 
 /// Send a chat message to the configured provider and return the response.
@@ -364,10 +438,49 @@ pub async fn list_remote_models(config: api_provider::ApiConfig) -> Result<Vec<S
 pub async fn chat_api_send(
     config: api_provider::ApiConfig,
     messages: Vec<api_provider::ChatMessage>,
-) -> Result<api_provider::ChatCompletionResponse, String> {
+) -> Result<api_provider::ChatCompletionResponse, AgentBoxError> {
+    agentbox_log("chat_api_send", &format!("sending {} messages to {:?}", messages.len(), config.provider));
     api_provider::send_chat(&config, &messages)
         .await
-        .map_err(|e| e.to_string())
+        .map_err(|e| AgentBoxError::Api(e.to_string()))
+}
+
+// ---------------------------------------------------------------------------
+// Health check: verify model was installed correctly
+// ---------------------------------------------------------------------------
+
+/// Check if a specific model is installed and available via `ollama list`.
+/// Returns the model name if found, or an error message if not.
+#[tauri::command(rename_all = "camelCase")]
+pub async fn verify_model_installed(ollama_tag: String) -> Result<String, AgentBoxError> {
+    agentbox_log("verify_model_installed", &format!("checking if '{}' is installed", ollama_tag));
+
+    let output = tokio::process::Command::new("ollama")
+        .args(["list"])
+        .output()
+        .await
+        .map_err(|e| AgentBoxError::Ollama(format!("Failed to run ollama list: {}", e)))?;
+
+    if !output.status.success() {
+        return Err(AgentBoxError::Ollama("ollama list command failed".into()));
+    }
+
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    for line in stdout.lines().skip(1) {
+        // First column in `ollama list` output is the model name
+        if let Some(name) = line.split_whitespace().next() {
+            if name == ollama_tag {
+                agentbox_log("verify_model_installed", &format!("'{}' found", ollama_tag));
+                return Ok(ollama_tag);
+            }
+        }
+    }
+
+    agentbox_log("verify_model_installed", &format!("'{}' NOT found", ollama_tag));
+    Err(AgentBoxError::Model(format!(
+        "Model '{}' is not installed. Run `ollama pull {}` to download it.",
+        ollama_tag, ollama_tag
+    )))
 }
 
 /// Return the filesystem path for the API config file.

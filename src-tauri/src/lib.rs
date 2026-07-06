@@ -27,6 +27,7 @@ pub fn run() {
             commands::test_api_connection,
             commands::list_remote_models,
             commands::chat_api_send,
+            commands::verify_model_installed,
         ])
         .run(tauri::generate_context!())
         .expect("error while running AgentBox");

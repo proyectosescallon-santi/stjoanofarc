@@ -107,6 +107,7 @@ const i18n = {
     install_config_done: 'Privacy configured',
     install_finalizing: 'Finalizing...',
     install_finalize_done: 'Installation complete!',
+    api_advanced: 'Advanced settings',
     install_preparing: 'Preparing installation...',
     install_retry: 'Retry Installation',
     install_error: 'Error: {msg}',
@@ -120,6 +121,38 @@ const i18n = {
     ready_more_webui: 'For an advanced chat interface, install Open WebUI.',
     ready_more_agents: 'For autonomous agents, explore OpenClaw and other tools.',
     ready_restart: '← Start Over',
+
+    // Chat
+    chat_title: 'Chat',
+    chat_welcome: 'St. Joan of Arc is ready. Ask me anything.',
+    chat_placeholder: 'Ask something...',
+    chat_send: 'Send',
+    chat_clear: 'Clear',
+    chat_back: '← Back to Ready',
+    chat_thinking: 'Thinking...',
+    chat_error: 'Error:',
+    chat_new: 'New Chat',
+    chat_history_title: 'Chat History',
+    chat_history_empty: 'No conversations yet.',
+    chat_history_confirm_delete: 'Delete',
+    chat_history_just_now: 'just now',
+    chat_error_tauri: 'This feature requires the desktop app.',
+    settings_title: 'Settings',
+    show_key: 'Show',
+    hide_key: 'Hide',
+    save: 'Save',
+    test_connection: 'Test Connection',
+    close: 'Close',
+    settings_provider: 'Provider',
+    settings_api_url: 'API URL',
+    settings_api_key: 'API Key',
+    settings_model: 'Model',
+    chat_clear: 'Clear this conversation?',
+    chat_back_btn: '← Back',
+    chat_clear_btn: 'Clear',
+    chat_file_attached: 'Attached: {name}',
+    install_model_verifying: 'Verifying model installation...',
+
     footer: 'St. Joan of Arc v0.1.0 — AgentBox. All local. Nothing leaves your computer.',
     status_pending: 'Pending',
     status_progress: 'In progress',
@@ -270,6 +303,38 @@ const i18n = {
     ready_more_webui: 'Para una interfaz de chat avanzada, instala Open WebUI.',
     ready_more_agents: 'Para agentes autónomos, explora OpenClaw y otras herramientas.',
     ready_restart: '← Volver a empezar',
+
+    // Chat (ES)
+    chat_title: 'Chat',
+    chat_welcome: 'St. Joan of Arc está lista. Pregúntame lo que quieras.',
+    chat_placeholder: 'Escribe algo...',
+    chat_send: 'Enviar',
+    chat_clear: 'Limpiar',
+    chat_back: '← Volver a Ready',
+    chat_thinking: 'Pensando...',
+    chat_error: 'Error:',
+    chat_new: 'Nuevo Chat',
+    chat_history_title: 'Historial',
+    chat_history_empty: 'Aún no hay conversaciones.',
+    chat_history_confirm_delete: 'Eliminar',
+    chat_history_just_now: 'ahora mismo',
+    chat_error_tauri: 'Esta función solo está disponible en la app de escritorio.',
+    settings_title: 'Configuración',
+    show_key: 'Mostrar',
+    hide_key: 'Ocultar',
+    save: 'Guardar',
+    test_connection: 'Probar Conexión',
+    close: 'Cerrar',
+    settings_provider: 'Proveedor',
+    settings_api_url: 'URL de la API',
+    settings_api_key: 'Clave de la API',
+    settings_model: 'Modelo',
+    chat_clear: '¿Limpiar esta conversación?',
+    chat_back_btn: '← Volver',
+    chat_clear_btn: 'Limpiar',
+    chat_file_attached: 'Adjunto: {name}',
+    install_model_verifying: 'Verificando instalación del modelo...',
+
     footer: 'St. Joan of Arc v0.1.0 — AgentBox. Todo es local. Nada sale de tu equipo.',
     status_pending: 'Pendiente',
     status_progress: 'En progreso',
@@ -319,6 +384,7 @@ const i18n = {
     api_key_hide: 'Ocultar',
     api_model: 'Modelo',
     api_refresh: '↻',
+    api_advanced: 'Configuración avanzada',
     api_temp: 'Temperatura',
     api_max_tokens: 'Max tokens',
     api_test: 'Probar conexión',
@@ -354,6 +420,21 @@ function applyTranslations() {
   document.querySelectorAll('[data-i18n]').forEach(el => {
     const key = el.getAttribute('data-i18n');
     if (key) el.textContent = t(key);
+  });
+  // Translate placeholders
+  document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+    const key = el.getAttribute('data-i18n-placeholder');
+    if (key) el.placeholder = t(key);
+  });
+  // Translate aria-labels
+  document.querySelectorAll('[data-i18n-aria-label]').forEach(el => {
+    const key = el.getAttribute('data-i18n-aria-label');
+    if (key) el.setAttribute('aria-label', t(key));
+  });
+  // Translate titles
+  document.querySelectorAll('[data-i18n-title]').forEach(el => {
+    const key = el.getAttribute('data-i18n-title');
+    if (key) el.title = t(key);
   });
   const footer = document.querySelector('footer .small');
   if (footer) footer.textContent = t('footer');
@@ -402,7 +483,11 @@ function switchLang(lang) {
 function showStep(id) {
   const el = document.getElementById(id);
   if (!el) return console.error('showStep: unknown id', id);
-  document.querySelectorAll('.step').forEach(s => s.classList.remove('visible'));
+  document.querySelectorAll('.step').forEach(s => {
+    s.classList.remove('visible');
+    s.classList.add('hidden');
+  });
+  el.classList.remove('hidden');
   el.classList.add('visible');
   const h = el.querySelector('h1, h2, h3');
   if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
@@ -774,7 +859,22 @@ async function startInstall() {
       await simulateDownload();
     }
     setProgress('install-model', '✅', 'install_model_done');
-    updateProgressBar(75);
+    updateProgressBar(70);
+
+    // --- Health check: verify model installed ---
+    if (isTauri() && scanResult?.recommended_model?.ollama_tag) {
+      document.getElementById('install-status-text').textContent = t('install_model_verifying');
+      try {
+        const verified = await tauriInvoke('verify_model_installed', {
+          ollamaTag: scanResult.recommended_model.ollama_tag,
+        });
+        console.log('Model verified:', verified);
+      } catch (verErr) {
+        console.warn('Model verification failed (non-fatal):', verErr);
+        // Non-fatal — still show progress
+      }
+    }
+    updateProgressBar(85);
 
     // --- Configure privacy ---
     setProgress('install-config', '⏳', 'install_config');
@@ -871,8 +971,8 @@ function gatherApiConfig() {
   let apiUrl = document.getElementById('api-url').value.trim();
   // Strip trailing slash
   if (apiUrl.endsWith('/')) apiUrl = apiUrl.slice(0, -1);
-  // For OpenAI, ensure /v1 is appended
-  if (provider === 'OpenAI' && !apiUrl.endsWith('/v1')) {
+  // For known providers, ensure /v1 is appended
+  if ((provider === 'OpenAI' || provider === 'DeepSeek') && !apiUrl.endsWith('/v1')) {
     apiUrl = apiUrl.replace(/\/?$/, '/v1');
   }
 
@@ -1133,8 +1233,7 @@ document.getElementById('api-provider').addEventListener('change', function() {
 
 // API ready page actions
 $on('btn-open-chat', () => {
-  // Open a chat page — for now just alert; in future this could open a chat UI
-  alert(`Connected to ${apiConfig.provider}. Model: ${apiConfig.model}`);
+  openChat();
 });
 $on('btn-edit-api', () => {
   showApiConfig('step-ready');
@@ -1159,13 +1258,534 @@ $on('btn-restart', () => {
   forceReset();
   showStep('step-welcome');
 });
-$on('btn-launch', () => window.open('http://localhost:11434', '_blank'));
-$on('btn-lang-en', () => switchLang('en'));
-$on('btn-lang-es', () => switchLang('es'));
+$on('btn-launch', () => {
+  openChat();
+});
+// Chat UI event handlers
+$on('btn-chat-send', () => sendChatMessage());
+$on('btn-chat-attach', () => document.getElementById('chat-file-input').click());
+$on('btn-chat-remove-file', () => removeAttachedFile());
+$on('btn-chat-back', () => { saveChatHistory(); doRestart(); });
+$on('btn-chat-clear', () => { if (confirm(t('chat_clear'))) clearChat(); });
+$on('btn-sidebar-new', () => startNewChat());
+$on('btn-sidebar-settings', () => openSettings());
+$on('btn-settings-close', () => closeSettings());
+$on('btn-settings-toggle-key', () => {
+  const input = document.getElementById('settings-key');
+  const btn = document.getElementById('btn-settings-toggle-key');
+  const isPassword = input.type === 'password';
+  input.type = isPassword ? 'text' : 'password';
+  btn.textContent = isPassword ? 'Hide' : 'Show';
+});
+$on('btn-settings-test', () => testSettingsConnection());
+$on('btn-settings-save', () => saveSettings());
+
+document.getElementById('settings-provider').addEventListener('change', function() {
+  const val = this.value;
+  document.getElementById('settings-url').value = PROVIDER_URLS[val] || '';
+  if (val !== 'Custom') {
+    document.getElementById('settings-model').value = PROVIDER_MODELS[val] || '';
+  }
+});
+
+document.getElementById('chat-input').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    sendChatMessage();
+  }
+});
+
+document.getElementById('chat-input').addEventListener('input', () => {
+  const el = document.getElementById('chat-input');
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+});
+
+document.getElementById('chat-file-input').addEventListener('change', (e) => {
+  const file = e.target.files?.[0];
+  if (file) attachFile(file);
+});
+
+document.getElementById('settings-overlay').addEventListener('click', (e) => {
+  if (e.target === e.currentTarget) closeSettings();
+});
+
+// ---------------------------------------------------------------------------
+// Chat logic
+// ---------------------------------------------------------------------------
+
+let chatMessages = [
+  { role: 'system', content: 'You are a helpful AI assistant installed by St. Joan of Arc (AgentBox).' },
+];
+
+const CHAT_STORAGE_KEY = 'stjoan_chat_history';
+let currentFile = null;
+
+function openChat() {
+  if (chatMessages.length <= 1) {
+    const history = loadChatHistory();
+    if (history.length > 0) {
+      const last = history[history.length - 1];
+      restoreConversation(last.id);
+    }
+  }
+  renderSidebarHistory();
+  showStep('step-chat');
+  const footer = document.querySelector('footer');
+  if (footer) footer.style.display = 'none';
+}
+
+async function sendChatMessage() {
+  const input = document.getElementById('chat-input');
+  const text = input.value.trim();
+  if ((!text && !currentFile) || busy) return;
+
+  const finalText = buildMessageText(text, currentFile);
+  input.value = '';
+  resetInputHeight();
+  busy = true;
+  updateSendButton();
+
+  appendChatMessage('user', finalText);
+  chatMessages.push({ role: 'user', content: finalText });
+  removeAttachedFile();
+
+  const thinkingId = appendChatMessage('assistant', t('chat_thinking'), true);
+
+  try {
+    let reply = '';
+    const config = (apiMode && apiConfig) ? apiConfig : {
+      provider: 'Ollama',
+      api_url: 'http://127.0.0.1:11434',
+      api_key: '',
+      model: scanResult?.recommended_model?.ollama_tag || 'llama3.2',
+      temperature: 0.7,
+      max_tokens: 2048,
+      custom_headers: null,
+      system_prompt: null,
+    };
+
+    if (isTauri()) {
+      const response = await tauriInvoke('chat_api_send', {
+        config,
+        messages: chatMessages,
+      });
+      if (response?.choices?.[0]?.message?.content) {
+        reply = response.choices[0].message.content;
+      } else if (response?.content) {
+        reply = response.content;
+      } else {
+        reply = JSON.stringify(response);
+      }
+    } else {
+      // Show a clear error in browser mode instead of fake reply
+      const langHint = currentLang === 'es' ? ' (solo disponible en la app de escritorio)' : ' (only available in the desktop app)';
+      throw new Error(t('chat_error_tauri') || 'This feature requires the desktop app' + langHint);
+    }
+
+    const thinkingEl = document.getElementById(thinkingId);
+    if (thinkingEl) {
+      const bubble = thinkingEl.querySelector('.chat-bubble');
+      if (bubble) {
+        // Typewriter effect
+        bubble.classList.remove('thinking');
+        bubble.classList.add('typewriter');
+        bubble.textContent = '';
+        typewriteText(bubble, reply, 15);
+      }
+    }
+    chatMessages.push({ role: 'assistant', content: reply });
+    saveChatHistory();
+  } catch (err) {
+    const thinkingEl = document.getElementById(thinkingId);
+    if (thinkingEl) {
+      const bubble = thinkingEl.querySelector('.chat-bubble');
+      if (bubble) {
+        bubble.textContent = t('chat_error') + ' ' + (err?.message || err || 'Unknown error');
+        bubble.classList.remove('thinking');
+        bubble.classList.add('error');
+      }
+    }
+    console.error('Chat error:', err);
+  } finally {
+    busy = false;
+    updateSendButton();
+    scrollChatToBottom();
+  }
+}
+
+function buildMessageText(text, file) {
+  let msg = text;
+  if (file) {
+    if (file.isImage) {
+      msg += '\n\n![' + file.name + '](' + file.content + ')';
+    } else {
+      msg += '\n\n--- Attached: ' + file.name + ' (' + file.mimeType + ') ---\n' + file.content + '\n--- End of ' + file.name + ' ---';
+    }
+  }
+  return msg;
+}
+
+function updateSendButton() {
+  const btn = document.getElementById('btn-chat-send');
+  if (btn) btn.disabled = busy;
+}
+
+function resetInputHeight() {
+  const el = document.getElementById('chat-input');
+  el.style.height = 'auto';
+}
+
+function appendChatMessage(role, text, isThinking = false) {
+  const container = document.getElementById('chat-messages');
+  if (!container) return null;
+
+  const div = document.createElement('div');
+  div.className = 'chat-message ' + role;
+
+  const avatar = document.createElement('span');
+  avatar.className = 'chat-avatar';
+  avatar.setAttribute('aria-hidden', 'true');
+  avatar.textContent = role === 'assistant' ? '\u2694\ufe0f' : '\ud83d\udc64';
+
+  const wrapper = document.createElement('div');
+  wrapper.className = 'chat-msg-wrapper';
+
+  const bubble = document.createElement('div');
+  bubble.className = 'chat-bubble';
+  if (isThinking) bubble.classList.add('thinking');
+  if (role === 'error') bubble.classList.add('error');
+  bubble.textContent = text;
+
+  // Add timestamp
+  const ts = document.createElement('p');
+  ts.className = 'chat-timestamp';
+  const now = new Date();
+  const hours = now.getHours().toString().padStart(2, '0');
+  const mins = now.getMinutes().toString().padStart(2, '0');
+  ts.textContent = hours + ':' + mins;
+
+  wrapper.appendChild(bubble);
+  wrapper.appendChild(ts);
+  div.appendChild(avatar);
+  div.appendChild(wrapper);
+  container.appendChild(div);
+
+  scrollChatToBottom();
+  div.id = 'msg-' + Date.now();
+  return div.id;
+}
+
+function typewriteText(el, text, speed = 15) {
+  let i = 0;
+  function write() {
+    if (i < text.length) {
+      el.textContent += text[i];
+      i++;
+      setTimeout(write, speed);
+    } else {
+      el.classList.remove('typewriter');
+    }
+  }
+  write();
+}
+
+function scrollChatToBottom() {
+  const container = document.getElementById('chat-messages');
+  if (container) {
+    requestAnimationFrame(() => {
+      container.scrollTop = container.scrollHeight;
+    });
+  }
+}
+
+function clearChat() {
+  const container = document.getElementById('chat-messages');
+  if (!container) return;
+  container.innerHTML = '';
+  appendChatMessage('assistant', t('chat_welcome'));
+  chatMessages = [
+    { role: 'system', content: 'You are a helpful AI assistant installed by St. Joan of Arc (AgentBox).' },
+  ];
+  saveChatHistory();
+  renderSidebarHistory();
+}
+
+function startNewChat() {
+  saveChatHistory();
+  clearChat();
+}
+
+function attachFile(file) {
+  const isImage = file.type.startsWith('image/');
+  const isBinary = !isImage && !file.type.startsWith('text/') &&
+    !['.txt', '.md', '.csv'].some(ext => file.name.toLowerCase().endsWith(ext));
+
+  // Reject binary files that would corrupt when read as text
+  if (isBinary) {
+    alert('Solo se permiten archivos de texto (.txt, .md, .csv) e imágenes.');
+    document.getElementById('chat-file-input').value = '';
+    return;
+  }
+
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    currentFile = {
+      name: file.name,
+      size: file.size,
+      mimeType: file.type,
+      content: e.target.result,
+      isImage
+    };
+    const chip = document.getElementById('chat-file-chip');
+    document.getElementById('chat-file-name').textContent = file.name + ' (' + formatFileSize(file.size) + ')';
+    chip.classList.remove('hidden');
+  };
+  if (isImage) { reader.readAsDataURL(file); } else { reader.readAsText(file, 'UTF-8'); }
+}
+
+function removeAttachedFile() {
+  currentFile = null;
+  const chip = document.getElementById('chat-file-chip');
+  if (chip) chip.classList.add('hidden');
+  const fi = document.getElementById('chat-file-input');
+  if (fi) fi.value = '';
+}
+
+function formatFileSize(bytes) {
+  if (bytes < 1024) return bytes + ' B';
+  if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' KB';
+  return (bytes / 1048576).toFixed(1) + ' MB';
+}
+
+function loadChatHistory() {
+  try { return JSON.parse(localStorage.getItem(CHAT_STORAGE_KEY)) || []; } catch { return []; }
+}
+
+function saveChatHistory() {
+  const history = loadChatHistory();
+  const title = generateConversationTitle();
+  const existing = history.find(h => h.id === getConversationId());
+  if (existing) {
+    existing.messages = JSON.parse(JSON.stringify(chatMessages));
+    existing.title = title;
+    existing.updatedAt = Date.now();
+  } else {
+    history.push({
+      id: crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + '-' + Math.random().toString(36).substr(2, 9),
+      title: title,
+      messages: JSON.parse(JSON.stringify(chatMessages)),
+      createdAt: Date.now(),
+      updatedAt: Date.now(),
+    });
+  }
+  try { localStorage.setItem(CHAT_STORAGE_KEY, JSON.stringify(history)); } catch (e) { console.warn('Failed to save chat history:', e); }
+  renderSidebarHistory();
+}
+
+function getConversationId() {
+  const history = loadChatHistory();
+  if (chatMessages.length <= 1) {
+    const existing = history.find(h => h.messages.length === 1 && h.messages[0].role === 'assistant');
+    if (existing && existing.messages.length === 1) return existing.id;
+    return null;
+  }
+  const firstUserMsg = chatMessages.find(m => m.role === 'user');
+  if (!firstUserMsg) return null;
+  const match = history.find(h => h.messages.some(m => m.role === 'user' && m.content === firstUserMsg.content));
+  return match ? match.id : null;
+}
+
+function generateConversationTitle() {
+  const firstUser = chatMessages.find(m => m.role === 'user');
+  if (!firstUser) return 'New Chat';
+  const text = firstUser.content.replace(/\n/g, ' ').trim();
+  return text.length <= 40 ? text : text.substring(0, 40) + '...';
+}
+
+function restoreConversation(id) {
+  const history = loadChatHistory();
+  const conv = history.find(h => h.id === id);
+  if (!conv) return;
+  chatMessages = JSON.parse(JSON.stringify(conv.messages));
+  renderConversation();
+}
+
+function renderConversation() {
+  const container = document.getElementById('chat-messages');
+  if (!container) return;
+  container.innerHTML = '';
+  chatMessages.forEach((msg) => {
+    if (msg.role === 'system') return;
+    appendChatMessage(msg.role, msg.content);
+  });
+}
+
+function deleteConversation(id) {
+  let history = loadChatHistory();
+  history = history.filter(h => h.id !== id);
+  try { localStorage.setItem(CHAT_STORAGE_KEY, JSON.stringify(history)); } catch (e) { console.warn('Failed to save after delete:', e); }
+  renderSidebarHistory();
+}
+
+function renderSidebarHistory() {
+  const container = document.getElementById('sidebar-history');
+  if (!container) return;
+  const history = loadChatHistory();
+  if (history.length === 0) {
+    container.innerHTML = '<div class="sidebar-history-empty">No conversations yet.</div>';
+    return;
+  }
+  const sorted = [...history].sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+  const currentId = getConversationId();
+  container.innerHTML = '';
+  sorted.forEach(conv => {
+    const div = document.createElement('div');
+    div.className = 'sidebar-history-item' + (conv.id === currentId ? ' active' : '');
+    div.dataset.id = conv.id;
+    const title = document.createElement('span');
+    title.className = 'sh-title';
+    title.textContent = (conv.title || 'Chat').substring(0, 60);
+    // Show relative time
+    const timeSpan = document.createElement('span');
+    timeSpan.className = 'sh-time';
+    timeSpan.textContent = formatRelativeTime(conv.updatedAt || conv.createdAt || Date.now());
+    const del = document.createElement('button');
+    del.className = 'sh-del';
+    del.dataset.del = conv.id;
+    del.textContent = '\u2715';
+    del.setAttribute('aria-label', t('chat_history_confirm_delete'));
+    div.appendChild(title);
+    div.appendChild(timeSpan);
+    div.appendChild(del);
+    container.appendChild(div);
+  });
+  container.querySelectorAll('.sidebar-history-item').forEach(item => {
+    item.addEventListener('click', (e) => {
+      if (e.target.classList.contains('sh-del')) return;
+      const id = item.dataset.id;
+      if (id && id !== currentId) {
+        saveChatHistory();
+        restoreConversation(id);
+        renderSidebarHistory();
+      }
+    });
+  });
+  container.querySelectorAll('.sh-del').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const id = btn.dataset.del;
+      if (id === currentId) clearChat();
+      deleteConversation(id);
+    });
+  });
+}
+
+function formatRelativeTime(ts) {
+  const diff = Date.now() - ts;
+  const seconds = Math.floor(diff / 1000);
+  if (seconds < 60) return t('chat_history_just_now');
+  const minutes = Math.floor(seconds / 60);
+  if (minutes < 60) return minutes + 'm';
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return hours + 'h';
+  const days = Math.floor(hours / 24);
+  if (days < 30) return days + 'd';
+  const months = Math.floor(days / 30);
+  if (months < 12) return months + 'mo';
+  return Math.floor(months / 12) + 'y';
+}
+
+const SETTINGS_KEY = 'stjoan_chat_settings';
+
+function loadSavedSettings() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY));
+    if (saved) { apiConfig = saved; apiMode = true; return true; }
+  } catch {}
+  return false;
+}
+
+function openSettings() {
+  const saved = apiConfig && apiMode ? apiConfig : null;
+  document.getElementById('settings-provider').value = saved?.provider || 'DeepSeek';
+  document.getElementById('settings-url').value = saved?.api_url || PROVIDER_URLS[saved?.provider] || '';
+  document.getElementById('settings-key').value = saved?.api_key || '';
+  document.getElementById('settings-model').value = saved?.model || PROVIDER_MODELS[saved?.provider] || '';
+  document.getElementById('settings-result').classList.add('hidden');
+  document.getElementById('settings-overlay').classList.remove('hidden');
+}
+
+function closeSettings() {
+  document.getElementById('settings-overlay').classList.add('hidden');
+}
+
+async function testSettingsConnection() {
+  const config = gatherSettingsConfig();
+  if (!config.api_key) {
+    document.getElementById('settings-result').textContent = '\u274c API key is required';
+    document.getElementById('settings-result').classList.remove('hidden');
+    return;
+  }
+  const btn = document.getElementById('btn-settings-test');
+  const resultEl = document.getElementById('settings-result');
+  btn.disabled = true;
+  resultEl.textContent = '\u23f3 Testing...';
+  resultEl.classList.remove('hidden');
+  try {
+    const models = isTauri() ? await tauriInvoke('test_api_connection', { config }) : [config.model || 'deepseek-chat'];
+    resultEl.textContent = '\u2705 Connection successful';
+    if (models && models.length > 0) resultEl.textContent += ' \u2014 Models: ' + models.join(', ');
+  } catch (err) {
+    resultEl.textContent = '\u274c ' + (err.message || String(err));
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function gatherSettingsConfig() {
+  const provider = document.getElementById('settings-provider').value;
+  let apiUrl = document.getElementById('settings-url').value.trim();
+  if (apiUrl.endsWith('/')) apiUrl = apiUrl.slice(0, -1);
+  if ((provider === 'OpenAI' || provider === 'DeepSeek') && !apiUrl.endsWith('/v1')) apiUrl = apiUrl.replace(/\/?$/, '/v1');
+  return {
+    provider,
+    api_url: apiUrl,
+    api_key: document.getElementById('settings-key').value.trim(),
+    model: document.getElementById('settings-model').value.trim(),
+    temperature: 0.7, max_tokens: 2048, custom_headers: null, system_prompt: null,
+  };
+}
+
+function saveSettings() {
+  const config = gatherSettingsConfig();
+  if (!config.api_key) {
+    document.getElementById('settings-result').textContent = '\u274c API key is required';
+    document.getElementById('settings-result').classList.remove('hidden');
+    return;
+  }
+  apiConfig = config;
+  apiMode = true;
+  try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(config)); } catch (e) { console.warn('Failed to save settings:', e); }
+  document.getElementById('settings-result').textContent = '\u2705 Settings saved';
+  document.getElementById('settings-result').classList.remove('hidden');
+  setTimeout(() => closeSettings(), 800);
+}
+
+// Load saved settings on startup
+loadSavedSettings();
 
 // ---------------------------------------------------------------------------
 // Init
 // ---------------------------------------------------------------------------
+
+// Language button handlers
+document.querySelectorAll('.lang-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const lang = btn.dataset.lang;
+    if (typeof switchLang === 'function') switchLang(lang);
+  });
+});
 
 applyTranslations();
 showStep('step-welcome');

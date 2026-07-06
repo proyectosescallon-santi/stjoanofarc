@@ -11,8 +11,39 @@
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 
+/// Custom deserializer that treats null/undefined as an empty map.
+fn deserialize_null_map<'de, D: serde::Deserializer<'de>>(
+    deserializer: D,
+) -> Result<HashMap<String, String>, D::Error> {
+    use serde::de::Visitor;
+    use std::fmt;
+
+    struct MapVisitor;
+    impl<'de> Visitor<'de> for MapVisitor {
+        type Value = HashMap<String, String>;
+        fn expecting(&self, f: &mut fmt::Formatter) -> fmt::Result {
+            f.write_str("a map or null/undefined")
+        }
+        fn visit_map<A: serde::de::MapAccess<'de>>(self, mut map: A) -> Result<Self::Value, A::Error> {
+            let mut h = HashMap::new();
+            while let Some((k, v)) = map.next_entry::<String, String>()? {
+                h.insert(k, v);
+            }
+            Ok(h)
+        }
+        fn visit_none<E: serde::de::Error>(self) -> Result<Self::Value, E> {
+            Ok(HashMap::new())
+        }
+        fn visit_unit<E: serde::de::Error>(self) -> Result<Self::Value, E> {
+            Ok(HashMap::new())
+        }
+    }
+    deserializer.deserialize_any(MapVisitor)
+}
+
 /// Provider types the user can choose from.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(rename_all = "PascalCase")]
 pub enum ProviderType {
     DeepSeek,
     OpenAI,
@@ -50,7 +81,7 @@ pub struct ApiConfig {
     /// Model name (e.g. "deepseek-chat", "gpt-4o-mini").
     pub model: String,
     /// Optional custom headers for custom providers.
-    #[serde(default)]
+    #[serde(default, deserialize_with = "deserialize_null_map")]
     pub custom_headers: HashMap<String, String>,
     /// System prompt override (optional). If empty, uses a default.
     #[serde(default)]
@@ -98,6 +129,7 @@ pub enum ChatRole {
 
 /// Response from an OpenAI-compatible /v1/chat/completions endpoint.
 #[derive(Debug, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct ChatCompletionResponse {
     pub id: String,
     pub object: String,
@@ -109,6 +141,7 @@ pub struct ChatCompletionResponse {
 }
 
 #[derive(Debug, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct Choice {
     pub index: u32,
     pub message: ResponseMessage,
@@ -117,12 +150,14 @@ pub struct Choice {
 }
 
 #[derive(Debug, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct ResponseMessage {
     pub role: String,
     pub content: String,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct Usage {
     pub prompt_tokens: u32,
     pub completion_tokens: u32,

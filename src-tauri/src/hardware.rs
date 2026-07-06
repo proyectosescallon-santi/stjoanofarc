@@ -200,15 +200,22 @@ fn detect_windows_gpu_wmic() -> Option<(String, f64)> {
         if parts.len() < 3 {
             continue;
         }
-        let name = parts[1].trim().to_string();
-        if name.to_lowercase().contains("microsoft") || name.to_lowercase().contains("basic") {
+        let name_raw = parts[1].trim().to_string();
+        // Skip Microsoft Basic Display Adapter
+        if name_raw.to_lowercase().contains("microsoft") || name_raw.to_lowercase().contains("basic") {
             continue;
         }
+        // wmic sometimes puts the AdapterRAM value in the name column
+        // Skip lines where "name" is actually a number (AdapterRAM leaked into wrong column)
+        if name_raw.parse::<f64>().is_ok() {
+            continue;
+        }
+        let name = name_raw;
         let vram_bytes: f64 = parts[2].trim().parse().unwrap_or(0.0);
         let vram_gb = vram_bytes / 1024.0 / 1024.0 / 1024.0;
-        // If wmic returns 0 or very small, still report the name
         if vram_gb < 0.1 {
-            return Some((name, 4.0)); // educated guess
+            // Integrated Intel/AMD graphics with no dedicated VRAM
+            return Some((format!("{} (integrated)", name), 0.0));
         }
         return Some((name, vram_gb));
     }
@@ -340,6 +347,12 @@ fn classify_profile(gpu_name: &str, vram_gb: f64, _cpu_cores: usize) -> Hardware
     // Intel Arc
     let is_arc = lower.contains("arc") && lower.contains("intel");
 
+    // Integrated Intel (HD Graphics, UHD, Iris Xe — not Arc)
+    let is_intel_integrated = lower.contains("intel") && !is_arc && (lower.contains("hd graphics")
+        || lower.contains("uhd graphics")
+        || lower.contains("iris")
+        || lower.contains("integrated"));
+
     #[expect(clippy::if_same_then_else, reason = "distinct GPU vendors, same profile tier")]
     if is_nvidia && is_rtx && vram_gb >= 16.0 {
         HardwareProfile::PowerUser
@@ -361,6 +374,9 @@ fn classify_profile(gpu_name: &str, vram_gb: f64, _cpu_cores: usize) -> Hardware
         HardwareProfile::ConsumerGpu
     } else if is_arc && vram_gb >= 8.0 {
         HardwareProfile::ConsumerGpu
+    } else if is_intel_integrated && vram_gb < 1.0 {
+        // Integrated Intel graphics with no dedicated VRAM → CPU Only
+        HardwareProfile::CpuOnly
     } else if vram_gb > 0.0 {
         HardwareProfile::ConsumerGpu
     } else {
