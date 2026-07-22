@@ -1,0 +1,5 @@
+{
+  "description": "AgentBox — Local AI, one click away. Hardware-aware desktop app for automatic Ollama setup and local AI chat.",
+  "categories": ["ai-assistant", "local-ai", "desktop-app", "privacy-tools"],
+  "topics": ["tauri", "ollama", "rust", "local-ai", "llm", "privacy", "desktop"]
+}

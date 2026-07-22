@@ -483,11 +483,14 @@ function switchLang(lang) {
 function showStep(id) {
   const el = document.getElementById(id);
   if (!el) return console.error('showStep: unknown id', id);
+  const isChat = id === 'step-chat';
   document.querySelectorAll('.step').forEach(s => {
     s.classList.remove('visible');
-    s.classList.add('hidden');
+    if (isChat || s.id === 'step-chat') s.classList.add('hidden');
   });
   el.classList.remove('hidden');
+  // Force layout reflow so the next step can animate from the hidden state
+  void document.body.offsetHeight;
   el.classList.add('visible');
   const h = el.querySelector('h1, h2, h3');
   if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }

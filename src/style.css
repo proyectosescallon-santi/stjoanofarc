@@ -113,16 +113,16 @@ header h1 {
 
 main {
   flex: 1;
+  position: relative;
 }
 
 /* Steps — animated transitions */
-
+/* Hidden by default, slide+fade in when .visible */
 .step {
-  display: block;
   opacity: 0;
-  transform: translateY(12px);
+  transform: translateY(10px);
   pointer-events: none;
-  transition: opacity var(--transition), transform var(--transition);
+  transition: opacity 0.3s ease, transform 0.3s ease;
   position: absolute;
   width: 100%;
   max-width: 640px;
@@ -133,10 +133,6 @@ main {
   transform: translateY(0);
   pointer-events: auto;
   position: relative;
-}
-
-.step:not(.visible) {
-  display: none;
 }
 
 /* Typography */
@@ -246,6 +242,18 @@ button:disabled {
   color: white;
   width: 100%;
   margin-bottom: 0.5rem;
+}
+
+/* Full-width primary only outside cards */
+.card .primary,
+.mode-card .primary,
+#recommendation-card .primary {
+  width: auto;
+  min-width: 120px;
+}
+
+.mode-cards .primary {
+  width: 100%;
 }
 
 .primary:not(:disabled):hover {
@@ -465,6 +473,8 @@ button:disabled {
  * Chat Interface (Step 6) Claude/OpenAI-inspired
  * --------------------------------------------------------------------------- */
 
+/* Chat step: horizontal layout, fills available space */
+/* Uses .hidden (display:none) for show/hide — different from regular steps */
 #step-chat {
   display: flex !important;
   flex-direction: row;
@@ -1089,6 +1099,11 @@ footer {
   font-weight: 400;
   width: 60px;
   white-space: nowrap;
+  text-align: center;
+}
+
+.profile-table th {
+  text-align: center;
 }
 
 .profile-table td {
