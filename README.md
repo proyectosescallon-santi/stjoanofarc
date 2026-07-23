@@ -1,7 +1,7 @@
 # ⚜️ St. Joan of Arc
 
-**IA local, a un clic de distancia.**
-*Nombrado en honor a Juana de Arco — la comandante militar más grande de la historia.*
+**Your Local AI, One Click Away.**
+*Named after Joan of Arc — the greatest military commander in history.*
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Tauri 2](https://img.shields.io/badge/built%20with-Tauri%202-ffc131)](https://v2.tauri.app)
@@ -9,165 +9,163 @@
 
 ---
 
-St. Joan of Arc es una aplicación de escritorio que te saca todas las excusas para empezar a usar inteligencia artificial local. Escanea tu computadora, te dice qué modelo de IA le queda mejor a tu equipo, lo descarga e instala todo automáticamente, y te deja chateando al toque.
+St. Joan of Arc is a desktop app that removes every excuse to start using local AI. It scans your machine, recommends the best model for your hardware, downloads and installs everything automatically, and gets you chatting right away.
 
-**100% gratis.** Sin límites de uso, sin suscripciones, sin enviar tus datos a ningún lado.
+**100% free.** No usage limits, no subscriptions, no data leaving your computer.
 
 ---
 
-## ✨ ¿Qué hace?
+## ✨ Features
 
-| Esto... | ...significa que |
+| Feature | What it means |
 |---|---|
-| 🔍 **Escanea tu compu** | Detecta procesador, RAM, GPU y VRAM sin que toques nada |
-| 🎯 **Te recomienda un modelo** | Te dice exactamente qué IA le queda bien a tu máquina |
-| 🤖 **Instala todo solo** | Descarga e instala Ollama (el motor de IA) automáticamente |
-| 📥 **Baja el modelo** | Trae el modelo de IA recomendado mientras ves el progreso |
-| 🔒 **Todo privado** | Configura todo para que no se exponga en tu red |
-| 💬 **Chat local** | Interfaz linda para chatear, con historial y manejo de conversaciones |
-| ☁️ **O también con la nube** | Si querés, podés conectarlo a DeepSeek, OpenAI o cualquier API similar |
-| 🌐 **En español o inglés** | Detecta el idioma de tu sistema y se adapta |
+| 🔍 **Hardware scan** | Detects CPU, RAM, GPU, and VRAM — no manual setup needed |
+| 🎯 **Model recommendation** | Tells you exactly which AI model fits your machine |
+| 🤖 **One-click install** | Downloads and installs Ollama (the AI engine) automatically |
+| 📥 **Model download** | Pulls the recommended model with a live progress bar |
+| 🔒 **Privacy-first** | Binds everything to localhost, no network exposure |
+| 💬 **Local chat UI** | Clean chat interface with history and conversation management |
+| ☁️ **Or use the cloud** | Optionally connect to DeepSeek, OpenAI, or any compatible API |
+| 🌐 **English & Español** | Detects your system language and adapts the UI |
 
 ---
 
-## 📦 Cómo funciona
+## 📦 How It Works
 
 ```
-Tu compu → St. Joan of Arc escanea el hardware
-              ↓
-       Te dice: "Con esta máquina te recomiendo el modelo X"
-              ↓
-       Descarga e instala Ollama automáticamente
-              ↓
-       Trae el modelo X (con barra de progreso)
-              ↓
-       ¡A chatear! Todo local, todo privado.
+Your machine → St. Joan of Arc scans the hardware
+                  ↓
+         Recommends: "With this setup I'd suggest model X"
+                  ↓
+         Downloads and installs Ollama automatically
+                  ↓
+         Pulls model X (with a progress bar)
+                  ↓
+         Start chatting — all local, all private.
 ```
 
-### Perfiles de hardware (para los curiosos)
+### Hardware Profiles (for the curious)
 
-| Perfil | Hardware típico | Modelo recomendado |
+| Profile | Typical Hardware | Recommended Model |
 |---|---|---|
-| 💻 **Solo CPU** | Sin GPU dedicada / Intel integrada | Phi-3 Mini (~2.5 GB) |
-| 🎮 **GPU normal** | NVIDIA GTX/RTX 6 GB+, AMD 6 GB+ | Qwen 3 8B (~4.7 GB) |
-| 🚀 **GPU potente** | NVIDIA RTX 8 GB+, Apple Silicon 16 GB+ | Mistral Nemo 12B (~7.5 GB) |
+| 💻 **CPU only** | No dedicated GPU / Intel integrated | Phi-3 Mini (~2.5 GB) |
+| 🎮 **Standard GPU** | NVIDIA GTX/RTX 6 GB+, AMD 6 GB+ | Qwen 3 8B (~4.7 GB) |
+| 🚀 **Powerful GPU** | NVIDIA RTX 8 GB+, Apple Silicon 16 GB+ | Mistral Nemo 12B (~7.5 GB) |
 | ⚡ **Power user** | NVIDIA RTX 16 GB+, Apple Silicon 48 GB+ | Qwen 3 32B (~20 GB) |
 
-No hace falta que entendás nada de esto — la app lo decide sola.
+Don't worry about any of this — the app figures it out on its own.
 
 ---
 
-## 🚀 Cómo instalarlo
+## 🚀 Installation
 
-### Opción 1: Descargar el instalador *(próximamente)*
+### Option 1: Download the installer *(coming soon)*
 
-Cuando esté listo, solo descargás el instalador de [Releases](https://github.com/proyectosescallon-santi/stjoanofarc/releases), lo ejecutás y listo.
+Once ready, grab the installer from [Releases](https://github.com/proyectosescallon-santi/stjoanofarc/releases), run it, and you're done.
 
-### Opción 2: Desde el código (para los que se animan)
+### Option 2: Build from source
 
 ```bash
-# Clonás el proyecto
 git clone https://github.com/proyectosescallon-santi/stjoanofarc.git
 cd stjoanofarc
 
-# Instalás las dependencias
 npm install
-
-# Lo ejecutás en modo desarrollo
-npm run tauri dev
-
-# O lo compilás para usarlo
-npm run tauri build
+npm run tauri dev    # Development mode
+npm run tauri build  # Production build
 ```
 
-### ¿Qué necesitás en tu PC?
+### System Requirements
 
-- **Windows 10 u 11**, **macOS 13+** o **Linux**
-- **4 GB de RAM como mínimo** (8 GB o más es mejor)
-- **10 GB de espacio libre** para los modelos de IA
-
----
-
-## 🛡️ Privacidad (esto es lo importante)
-
-St. Joan of Arc existe para que **tus datos sean tuyos**:
-
-- ✅ **100% local por defecto** — la IA corre en tu máquina, no en la nube
-- ✅ **Sin telemetría** — cero analytics, cero rastreo, cero avisos a casa
-- ✅ **Ollama atado a localhost** — no se expone en tu red
-- ✅ **Código abierto** — licencia MIT, podés revisar cada línea
-- ✅ **Gratis para siempre** — sin límites de mensajes, sin cuentas premium, sin sorpresas
-
-> *"No tengo miedo... nací para esto."* — Juana de Arco
+- **Windows 10/11**, **macOS 13+**, or **Linux**
+- **4 GB RAM minimum** (8 GB or more recommended)
+- **10 GB free disk space** for AI models
 
 ---
 
-## 🌐 ¿Y si quiero usar la nube igual?
+## 🛡️ Privacy (this matters)
 
-Si en algún momento querés probar modelos más grandes en la nube, la app también permite conectarse a:
+St. Joan of Arc exists so your data stays *yours*:
 
-- **DeepSeek** 
+- ✅ **100% local by default** — AI runs on your machine, not in the cloud
+- ✅ **No telemetry** — zero analytics, zero tracking, zero phone-home
+- ✅ **Ollama bound to localhost** — not exposed on your network
+- ✅ **Open source** — MIT licensed, inspect every line
+- ✅ **Free forever** — no message limits, no premium tiers, no surprises
+
+> *"I am not afraid... I was born to do this."* — Joan of Arc
+
+---
+
+## 🌐 Cloud API Mode
+
+If you ever want to try larger cloud-hosted models, the app also supports:
+
+- **DeepSeek**
 - **OpenAI**
-- **Cualquier API que hable el mismo idioma** (Groq, Together, vLLM, etc.)
+- **Any OpenAI-compatible API** (Groq, Together, vLLM, etc.)
 
-Elegís "External API" durante la configuración, ponés tu clave, y listo. La clave se guarda solo en tu compu.
+Pick "External API" during setup, enter your key, and you're good to go. The key stays on your machine.
 
 ---
 
-## 🧪 Estado del proyecto
+## 🧪 Project Status
 
-**MVP — En desarrollo activo**
+**MVP — Under active development**
 
-| Componente | Estado |
+| Component | Status |
 |---|---|
-| Detección de hardware | ✅ Listo |
-| Recomendación de modelo | ✅ Listo |
-| Instalación de Ollama (Windows) | ✅ Listo |
-| Instalación de Ollama (macOS) | ✅ Listo |
-| Instalación de Ollama (Linux) | ✅ Listo |
-| Descarga de modelos | ✅ Listo |
-| Chat local | ✅ Listo |
-| Modo API externa | ✅ Listo |
-| Configuración de privacidad | ✅ Listo |
-| Español e inglés | ✅ Listo |
-| Instalador automático (.exe/.dmg) | 🔜 Próximamente |
+| Hardware detection | ✅ Done |
+| Model recommendation | ✅ Done |
+| Ollama install (Windows) | ✅ Done |
+| Ollama install (macOS) | ✅ Done |
+| Ollama install (Linux) | ✅ Done |
+| Model download | ✅ Done |
+| Local chat | ✅ Done |
+| External API mode | ✅ Done |
+| Privacy configuration | ✅ Done |
+| English & Spanish | ✅ Done |
+| Auto-installer (.exe/.dmg) | 🔜 Coming soon |
 
-### Cosas a tener en cuenta
+### Notes
 
-- La primera vez que abras la app, va a tardar unos segundos escaneando tu hardware
-- Los modelos de IA pesan entre 1 GB y 20 GB — la descarga puede llevar un rato dependiendo de tu internet
-- Necesitás tener Ollama (la app se encarga de instalarlo)
-
----
-
-## 🤝 ¿Querés contribuir?
-
-Si te copa el proyecto y querés ayudar, bienvenido.
-
-1. Hacé un fork del repo
-2. Creá una rama (`git checkout -b feat/idea-genial`)
-3. Subí tus cambios
-4. Abrí un Pull Request
-
-Más fácil: abrí un *issue* contando qué te gustaría ver.
+- The first launch takes a few seconds to scan your hardware
+- AI models range from 1 GB to 20 GB — download time depends on your internet speed
+- Ollama is required (the app installs it for you)
 
 ---
 
-## 📜 Licencia
+## 🤝 Contributing
 
-MIT — podés usarlo, modificarlo, compartirlo. [Ver licencia](LICENSE).
+If you like the project and want to help, you're welcome.
+
+1. Fork the repo
+2. Create a branch (`git checkout -b feat/awesome-idea`)
+3. Commit your changes
+4. Open a Pull Request
+
+Or even simpler: open an *issue* with what you'd like to see.
 
 ---
 
-## 🙏 Gracias a
+## 📜 License
 
-- **Juana de Arco** — por ser el fuego original
-- **Ollama** — el motor de IA local que hace todo esto posible
-- **Tauri** — por hacer que las apps de escritorio con tecnología web sean mágicas
-- **Todos los modelos open-source** — Phi-3, Qwen, Mistral, Gemma — por democratizar la IA
+MIT — use it, modify it, share it. [View license](LICENSE).
+
+---
+
+## 🙏 Thanks
+
+- **Joan of Arc** — for being the original fire
+- **Ollama** — the local AI engine that makes all this possible
+- **Tauri** — for making web-powered desktop apps magical
+- **Every open-source model** — Phi-3, Qwen, Mistral, Gemma — for democratizing AI
 
 ---
 
 <p align="center">
-  <sub>Hecho con 🦀 Rust + ⚡ Vite + 🖤 por gente que cree que la IA debería ser tuya.</sub>
+  <sub>Built with 🦀 Rust + ⚡ Vite + 🖤 by people who believe AI should be yours.</sub>
 </p>
+
+## 🌎 También en español
+
+¿Prefieres leer en español? [**Lee el README en español aquí.**](README.es.md)
