@@ -1,271 +1,173 @@
-# ⚜️ St. Joan of Arc — AgentBox
+# ⚜️ St. Joan of Arc
 
-**Local AI, one click away.**  
-*Named in honor of Joan of Arc — the greatest military commander in history.*
+**IA local, a un clic de distancia.**
+*Nombrado en honor a Juana de Arco — la comandante militar más grande de la historia.*
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Tauri 2](https://img.shields.io/badge/built%20with-Tauri%202-ffc131)](https://v2.tauri.app)
-[![Rust](https://img.shields.io/badge/rust-1.85%2B-orange)](https://www.rust-lang.org)
 [![Ollama](https://img.shields.io/badge/ollama-powered-5c5cff)](https://ollama.ai)
 
 ---
 
-**AgentBox** (codename: *St. Joan of Arc*) is a cross-platform desktop app that scans your hardware, recommends the best local AI model for your machine, installs everything automatically, and provides a private chat interface — all running 100% locally.
+St. Joan of Arc es una aplicación de escritorio que te saca todas las excusas para empezar a usar inteligencia artificial local. Escanea tu computadora, te dice qué modelo de IA le queda mejor a tu equipo, lo descarga e instala todo automáticamente, y te deja chateando al toque.
 
-No data leaves your computer. No cloud subscriptions. No telemetry.
+**100% gratis.** Sin límites de uso, sin suscripciones, sin enviar tus datos a ningún lado.
 
 ---
 
-## ✨ Features
+## ✨ ¿Qué hace?
 
-| Feature | Description |
+| Esto... | ...significa que |
 |---|---|
-| 🔍 **Smart Hardware Scan** | Detects CPU, RAM, GPU, and VRAM — no manual config needed |
-| 🎯 **Model Recommendations** | Matches your hardware to the optimal LLM from a curated table |
-| 🤖 **One-Click Ollama Install** | Downloads and installs Ollama automatically (Win/macOS/Linux) |
-| 📥 **Model Auto-Download** | Pulls your recommended model via `ollama pull` with progress tracking |
-| 🔒 **Privacy-First Config** | Binds Ollama to `127.0.0.1` — not exposed on your network |
-| 💬 **Local Chat Interface** | Full-featured chat with sidebar history, conversation management |
-| ☁️ **External API Mode** | Optional OpenAI/DeepSeek/Custom API support for cloud models |
-| 🌐 **i18n Ready** | Built-in English and Spanish (extensible) |
-| 🧹 **No Telemetry** | Zero tracking, zero analytics, zero phoning home |
+| 🔍 **Escanea tu compu** | Detecta procesador, RAM, GPU y VRAM sin que toques nada |
+| 🎯 **Te recomienda un modelo** | Te dice exactamente qué IA le queda bien a tu máquina |
+| 🤖 **Instala todo solo** | Descarga e instala Ollama (el motor de IA) automáticamente |
+| 📥 **Baja el modelo** | Trae el modelo de IA recomendado mientras ves el progreso |
+| 🔒 **Todo privado** | Configura todo para que no se exponga en tu red |
+| 💬 **Chat local** | Interfaz linda para chatear, con historial y manejo de conversaciones |
+| ☁️ **O también con la nube** | Si querés, podés conectarlo a DeepSeek, OpenAI o cualquier API similar |
+| 🌐 **En español o inglés** | Detecta el idioma de tu sistema y se adapta |
 
 ---
 
-## 📦 How It Works
+## 📦 Cómo funciona
 
 ```
-┌─────────────────────────────────────────────────┐
-│                  AgentBox                        │
-│  ┌────────────┐   ┌──────────────────────────┐  │
-│  │  Hardware   │   │      Chat Interface      │  │
-│  │  Detection  │   │                          │  │
-│  │  ↓          │   │  ┌──────────────────┐    │  │
-│  │  Model      │   │  │  Ollama (local)   │    │  │
-│  │  Selection  │ → │  │  or External API  │    │  │
-│  │  ↓          │   │  └──────────────────┘    │  │
-│  │  Install    │   │                          │  │
-│  │  (Ollama +  │   │  Privacy: 127.0.0.1      │  │
-│  │   Model)    │   │  Data: never leaves      │  │
-│  └────────────┘   └──────────────────────────┘  │
-│                   Rust + Tauri 2                │
-└─────────────────────────────────────────────────┘
+Tu compu → St. Joan of Arc escanea el hardware
+              ↓
+       Te dice: "Con esta máquina te recomiendo el modelo X"
+              ↓
+       Descarga e instala Ollama automáticamente
+              ↓
+       Trae el modelo X (con barra de progreso)
+              ↓
+       ¡A chatear! Todo local, todo privado.
 ```
 
-### Hardware Profiles
+### Perfiles de hardware (para los curiosos)
 
-Your machine is classified into one of four tiers:
+| Perfil | Hardware típico | Modelo recomendado |
+|---|---|---|
+| 💻 **Solo CPU** | Sin GPU dedicada / Intel integrada | Phi-3 Mini (~2.5 GB) |
+| 🎮 **GPU normal** | NVIDIA GTX/RTX 6 GB+, AMD 6 GB+ | Qwen 3 8B (~4.7 GB) |
+| 🚀 **GPU potente** | NVIDIA RTX 8 GB+, Apple Silicon 16 GB+ | Mistral Nemo 12B (~7.5 GB) |
+| ⚡ **Power user** | NVIDIA RTX 16 GB+, Apple Silicon 48 GB+ | Qwen 3 32B (~20 GB) |
 
-| Profile | Typical Hardware | Recommended Models | RAM/VRAM |
-|---|---|---|---|
-| 💻 **CPU Only** | No dedicated GPU / Intel integrated | Phi-3 Mini (2.5 GB), Qwen 2.5 1.5B (1.2 GB) | ≥ 8 GB RAM |
-| 🎮 **Consumer GPU** | NVIDIA GTX/RTX 6 GB+, AMD 6 GB+ | Qwen 3 8B (4.7 GB) | ≥ 16 GB RAM |
-| 🚀 **Prosumer GPU** | NVIDIA RTX 8 GB+, AMD 12 GB+, Apple Silicon 16 GB+ | Mistral Nemo 12B (7.5 GB), Gemma 4 12B (6.9 GB) | ≥ 24 GB RAM |
-| ⚡ **Power User** | NVIDIA RTX 16 GB+, Apple Silicon 48 GB+ | Qwen 3 14B (9 GB), Qwen 3 32B (20 GB) | ≥ 32 GB RAM |
+No hace falta que entendás nada de esto — la app lo decide sola.
 
 ---
 
-## 🚀 Quick Start
+## 🚀 Cómo instalarlo
 
-### Prerequisites
+### Opción 1: Descargar el instalador *(próximamente)*
 
-- **Windows 10/11**, **macOS 13+**, or **Linux** (x86_64 or aarch64)
-- **4 GB RAM minimum** (8 GB+ recommended)
-- **10 GB free disk** for model storage
+Cuando esté listo, solo descargás el instalador de [Releases](https://github.com/proyectosescallon-santi/stjoanofarc/releases), lo ejecutás y listo.
 
-### Pre-built Binaries *(coming soon)*
-
-Download the latest release for your platform from the [Releases](https://github.com/proyectosescallon-santi/stjoanofarc/releases) page.
-
-### Build from Source
+### Opción 2: Desde el código (para los que se animan)
 
 ```bash
-# Clone the repo
+# Clonás el proyecto
 git clone https://github.com/proyectosescallon-santi/stjoanofarc.git
 cd stjoanofarc
 
-# Install dependencies
+# Instalás las dependencias
 npm install
 
-# Run in development mode
+# Lo ejecutás en modo desarrollo
 npm run tauri dev
 
-# Build for production
+# O lo compilás para usarlo
 npm run tauri build
 ```
 
-### System Dependencies
+### ¿Qué necesitás en tu PC?
 
-**Windows:** You'll need the [WebView2](https://developer.microsoft.com/en-us/microsoft-edge/webview2/) runtime (included in Windows 10 1803+).
-
-**macOS:** Xcode CLI tools (`xcode-select --install`).
-
-**Linux:**
-```bash
-# Debian/Ubuntu
-sudo apt install libwebkit2gtk-4.1-dev build-essential curl wget file libssl-dev libayatana-appindicator3-dev librsvg2-dev
-
-# Fedora
-sudo dnf install webkit2gtk4.1-devel openssl-devel
-
-# Arch
-sudo pacman -S webkit2gtk-4.1
-```
+- **Windows 10 u 11**, **macOS 13+** o **Linux**
+- **4 GB de RAM como mínimo** (8 GB o más es mejor)
+- **10 GB de espacio libre** para los modelos de IA
 
 ---
 
-## 🧩 Architecture
+## 🛡️ Privacidad (esto es lo importante)
 
-```
-st-joan-of-arc/
-├── src/                          # Frontend (Vanilla JS + Vite)
-│   ├── index.html                # Main HTML (welcome, scan, chat steps)
-│   ├── style.css                 # Dark-themed UI styles
-│   └── app.js                    # Main app logic (i18n, Tauri IPC, chat)
-├── src-tauri/                    # Backend (Rust)
-│   └── src/
-│       ├── main.rs               # Entry point
-│       ├── lib.rs                # Tauri builder, command registration
-│       ├── commands.rs           # All Tauri commands (scan, install, chat, etc.)
-│       ├── hardware.rs           # Hardware detection (sysinfo, nvidia-smi, WMIC, lspci)
-│       ├── models.rs             # Model table (remote fetch with embedded fallback)
-│       ├── api_provider.rs       # External API client (OpenAI-compatible)
-│       └── browser.rs            # Default browser detection
-├── scripts/
-│   └── colab/                    # Google Colab notebooks (server deployment)
-└── package.json                  # Vite + Tauri CLI config
-```
+St. Joan of Arc existe para que **tus datos sean tuyos**:
 
-### Key Design Decisions
+- ✅ **100% local por defecto** — la IA corre en tu máquina, no en la nube
+- ✅ **Sin telemetría** — cero analytics, cero rastreo, cero avisos a casa
+- ✅ **Ollama atado a localhost** — no se expone en tu red
+- ✅ **Código abierto** — licencia MIT, podés revisar cada línea
+- ✅ **Gratis para siempre** — sin límites de mensajes, sin cuentas premium, sin sorpresas
 
-- **Vanilla JS** — No framework overhead. The app has two states (setup wizard + chat), which maps cleanly to step-based vanilla DOM manipulation.
-- **Tauri 2** — Native performance, tiny binary size (~5 MB), full Rust backend.
-- **Embedded model table fallback** — If the remote model table is unreachable, the app falls back to a bundled JSON file. No network dependency at runtime.
-- **Hardware profiles are Rust-enforced** — The classification logic lives in Rust, not JavaScript. The frontend receives the pre-computed profile and recommended model.
+> *"No tengo miedo... nací para esto."* — Juana de Arco
 
 ---
 
-## 🌐 External API Mode
+## 🌐 ¿Y si quiero usar la nube igual?
 
-AgentBox also supports cloud LLMs via OpenAI-compatible APIs:
+Si en algún momento querés probar modelos más grandes en la nube, la app también permite conectarse a:
 
-1. Select "External API" during setup
-2. Choose your provider (DeepSeek, OpenAI, or Custom)
-3. Enter your API key and model name
-4. Test the connection — AgentBox validates the endpoint and lists available models
+- **DeepSeek** 
+- **OpenAI**
+- **Cualquier API que hable el mismo idioma** (Groq, Together, vLLM, etc.)
 
-Supported providers:
-- **DeepSeek** — `deepseek-chat`, `deepseek-reasoner`
-- **OpenAI** — `gpt-4o`, `gpt-4o-mini`, etc.
-- **Custom** — Any OpenAI-compatible endpoint (vLLM, Together, Groq, etc.)
-
-API configuration is stored locally in the app data directory — never transmitted anywhere.
+Elegís "External API" durante la configuración, ponés tu clave, y listo. La clave se guarda solo en tu compu.
 
 ---
 
-## 🛡️ Privacy
+## 🧪 Estado del proyecto
 
-This is the core mission of St. Joan of Arc:
+**MVP — En desarrollo activo**
 
-- ✅ **100% local by default** — Ollama runs on your machine, models are downloaded once
-- ✅ **No telemetry** — Zero analytics, zero crash reporters, zero tracking
-- ✅ **Ollama bound to localhost** — `OLLAMA_HOST=127.0.0.1:11434` is configured automatically
-- ✅ **API key stored locally** — Never sent outside your computer except to the provider you choose
-- ✅ **Open source** — MIT Licensed. You can audit every line of code.
-
-> *"I am not afraid... I was born to do this."* — Joan of Arc
-
----
-
-## ⚙️ Configuration
-
-### Model Table
-
-The model recommendations are sourced from a remote JSON file at:
-```
-https://raw.githubusercontent.com/SantiT/agentbox-model-table/main/models.json
-```
-
-If the remote is unreachable, a bundled fallback ships with the app (`src-tauri/model_table_fallback.json`).
-
-### Supported Languages
-
-The interface currently supports:
-- **🇬🇧 English** (default)
-- **🇪🇸 Español**
-
-Language is auto-detected from the system locale and can be toggled in-app.
-
----
-
-## 🧪 Status
-
-**MVP — Active Development**
-
-| Component | Status |
+| Componente | Estado |
 |---|---|
-| Hardware detection | ✅ Complete |
-| Model recommendation | ✅ Complete |
-| Ollama install (Win) | ✅ Complete |
-| Ollama install (macOS) | ✅ Complete |
-| Ollama install (Linux) | ✅ Complete |
-| Model download | ✅ Complete |
-| Local chat | ✅ Complete |
-| External API mode | ✅ Complete |
-| Privacy config | ✅ Complete |
-| i18n (EN/ES) | ✅ Complete |
-| Browser detection | ✅ Complete |
-| Google Colab deployment | ✅ Scripts added |
-| Pre-built binaries | 🔜 Coming soon |
+| Detección de hardware | ✅ Listo |
+| Recomendación de modelo | ✅ Listo |
+| Instalación de Ollama (Windows) | ✅ Listo |
+| Instalación de Ollama (macOS) | ✅ Listo |
+| Instalación de Ollama (Linux) | ✅ Listo |
+| Descarga de modelos | ✅ Listo |
+| Chat local | ✅ Listo |
+| Modo API externa | ✅ Listo |
+| Configuración de privacidad | ✅ Listo |
+| Español e inglés | ✅ Listo |
+| Instalador automático (.exe/.dmg) | 🔜 Próximamente |
 
-### Known Limitations
+### Cosas a tener en cuenta
 
-- Requires Ollama to be installed (handled automatically)
-- Model download times depend on model size and internet speed (1–20 GB)
-- First launch may take a few seconds for hardware detection
+- La primera vez que abras la app, va a tardar unos segundos escaneando tu hardware
+- Los modelos de IA pesan entre 1 GB y 20 GB — la descarga puede llevar un rato dependiendo de tu internet
+- Necesitás tener Ollama (la app se encarga de instalarlo)
 
 ---
 
-## 🤝 Contributing
+## 🤝 ¿Querés contribuir?
 
-Contributions are welcome! Since this is an early-stage project, please open an issue first to discuss what you'd like to change.
+Si te copa el proyecto y querés ayudar, bienvenido.
 
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feat/amazing-idea`)
-3. Commit your changes (`git commit -m 'feat: add amazing idea'`)
-4. Push to the branch (`git push origin feat/amazing-idea`)
-5. Open a Pull Request
+1. Hacé un fork del repo
+2. Creá una rama (`git checkout -b feat/idea-genial`)
+3. Subí tus cambios
+4. Abrí un Pull Request
 
-### Development Tips
-
-```bash
-# Frontend-only dev (faster, no Tauri)
-npm run dev
-
-# Full Tauri dev (requires Rust toolchain)
-npm run tauri dev
-
-# Build release
-npm run tauri build
-```
+Más fácil: abrí un *issue* contando qué te gustaría ver.
 
 ---
 
-## 📜 License
+## 📜 Licencia
 
-MIT — see [LICENSE](LICENSE).
+MIT — podés usarlo, modificarlo, compartirlo. [Ver licencia](LICENSE).
 
 ---
 
-## 🙏 Credits
+## 🙏 Gracias a
 
-- **Joan of Arc** — For being the original fire that inspired this project
-- **Ollama** — The incredible local AI runtime that powers the backend
-- **Tauri** — For making native desktop apps with web tech feel like magic
-- **All the open-source LLMs** — Phi-3, Qwen, Mistral, Gemma — making local AI accessible to everyone
+- **Juana de Arco** — por ser el fuego original
+- **Ollama** — el motor de IA local que hace todo esto posible
+- **Tauri** — por hacer que las apps de escritorio con tecnología web sean mágicas
+- **Todos los modelos open-source** — Phi-3, Qwen, Mistral, Gemma — por democratizar la IA
 
 ---
 
 <p align="center">
-  <sub>Built with 🦀 Rust + ⚡ Vite + 🖤 by people who believe AI should be yours.</sub>
+  <sub>Hecho con 🦀 Rust + ⚡ Vite + 🖤 por gente que cree que la IA debería ser tuya.</sub>
 </p>
